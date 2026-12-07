@@ -33,7 +33,7 @@
       <button class="cikis" data-cikis>Çıkış</button>
     </header>
     <p class="soluk">Giriş yaptığın Gmail: <b id="k-gmail">—</b></p>
-    <p class="soluk kucuk">Okul numaranı ve adını okul listesindeki gibi yaz. Bilgilerin listeyle uyuşursa adın listeden otomatik alınır.</p>
+    <p class="soluk kucuk">Okul numaranı ve adını okul listesindeki gibi yaz. Bilgilerin listeyle uyuşursa adın listeden otomatik alınır ve hemen başlarsın; uyuşmazsa kaydın öğretmen onayına gider.</p>
     <form id="kayit-formu" class="form" novalidate>
       <label>Okul numaran
         <input id="k-no" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ör. 125">
@@ -49,6 +49,21 @@
       <button type="submit" class="ana-dugme" id="k-gonder">Kaydı tamamla</button>
     </form>
     <a class="kucuk-bag" href="gizlilik.html">Gizlilik</a>
+  </main>
+
+  <!-- 1c) ÜYELİK ONAY BEKLİYOR -->
+  <main id="ekran-bekliyor" class="ekran gizli">
+    <header class="ust">
+      <h2>Onay bekleniyor</h2>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <section class="kart orta">
+      <p class="dev">⏳</p>
+      <p><b id="b-ad">—</b></p>
+      <p class="soluk">Kaydın alındı. Bilgilerini öğretmenin kontrol edecek; onaylayınca uygulamayı kullanmaya başlayabilirsin.</p>
+      <p class="soluk kucuk">Gmail: <span id="b-gmail">—</span></p>
+    </section>
+    <button class="ana-dugme" id="b-yenile">Tekrar kontrol et</button>
   </main>
 
   <!-- 2) ÖĞRENCİ ANA SAYFA (iskelet) -->
@@ -177,6 +192,10 @@
     <section class="kart ozet-satir">
       <div><p class="buyuk"><span class="neon" id="p-giren">0</span><span class="soluk kucuk"> / <span id="p-toplam">0</span></span></p><p class="soluk">bugün kayıt giren</p></div>
       <div><p class="buyuk neon" id="p-soru">0</p><p class="soluk">bugün çözülen soru</p></div>
+    </section>
+    <section id="p-bekleyen-kutu" class="gizli">
+      <h3>Üyelik onayı bekleyenler <span class="etiket gecti" id="p-bekleyen-sayi">0</span></h3>
+      <div id="p-bekleyenler" class="liste"></div>
     </section>
     <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
     <h3>Öğrenciler <small class="soluk">· pembe nokta: bugün kayıt yok ya da ödevi gecikti</small></h3>

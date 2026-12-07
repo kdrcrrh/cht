@@ -69,6 +69,10 @@ function kimimBen() {
     } else if (k.rol === 'kayitsiz') {
       yaz('k-gmail', k.gmail);
       ekranGoster('ekran-kayit');
+    } else if (k.rol === 'bekliyor') {
+      yaz('b-ad', k.ad);
+      yaz('b-gmail', k.gmail);
+      ekranGoster('ekran-bekliyor');
     } else {
       document.getElementById('ogrenci-ad').textContent = k.ad;
       ekranaGit('ekran-ogrenci');
@@ -124,7 +128,7 @@ document.getElementById('kayit-formu').addEventListener('submit', function (olay
   arkaUc('kayitOl', veri).then(function (c) {
     if (!c.tamam) { yaz('k-mesaj', c.hata); return; }
     document.getElementById('kayit-formu').reset();
-    kimimBen();   // artık öğrenci olarak ana sayfaya girer
+    kimimBen();   // bilgiler uyuştuysa ana sayfaya, şüpheliyse "onay bekleniyor" ekranına
   }).catch(function () {
     yaz('k-mesaj', 'Bağlantı kurulamadı. İnterneti kontrol edip tekrar dene.');
   }).then(function () {
@@ -132,6 +136,8 @@ document.getElementById('kayit-formu').addEventListener('submit', function (olay
     dugme.textContent = 'Kaydı tamamla';
   });
 });
+
+document.getElementById('b-yenile').addEventListener('click', kimimBen);
 
 
 // ─────────── ÖĞRENCİ ANA SAYFA ───────────
@@ -594,6 +600,7 @@ function paneliYukle() {
     yaz('p-giren', p.bugunGiren);
     yaz('p-toplam', p.ogrenciSayisi);
     yaz('p-soru', p.bugunSoru);
+    bekleyenleriCiz(p.bekleyenler || []);
     if (!p.ogrenciler.length) {
       kutu.innerHTML = '<p class="soluk">Listede öğrenci yok. E-Tablo › Öğrenciler sayfasına ekleyin.</p>';
       return;
@@ -615,6 +622,43 @@ function paneliYukle() {
       satir.addEventListener('click', function () { detayiAc(s.gmail, s.ad); });
       kutu.appendChild(satir);
     });
+  });
+}
+
+
+// Üyelik onayı bekleyenler: bilgiler okul listesiyle uyuşmadı ya da başka Gmail'de kayıtlı.
+function bekleyenleriCiz(liste) {
+  var kutu = document.getElementById('p-bekleyenler');
+  document.getElementById('p-bekleyen-kutu').classList.toggle('gizli', !liste.length);
+  yaz('p-bekleyen-sayi', liste.length);
+  kutu.innerHTML = '';
+  liste.forEach(function (b) {
+    var kart = document.createElement('section');
+    kart.className = 'kart bekleyen';
+    kart.innerHTML =
+      '<b>' + guvenli(b.ad) + '</b>' +
+      '<small class="soluk">' + guvenli([b.sinif || 'Sınıf yok', 'No ' + (b.no || '—'), b.gmail].join(' · ')) + '</small>' +
+      (b.tarih ? '<small class="soluk">Başvuru: ' + guvenli(b.tarih) + '</small>' : '') +
+      '<small class="eksik">⚠ ' + guvenli(b.not || 'Şüpheli kayıt') + '</small>' +
+      '<div class="dugme-satir">' +
+      '<button type="button" class="kucuk-dugme" data-is="uyelikOnayla">✓ Onayla</button>' +
+      '<button type="button" class="kucuk-dugme tehlike" data-is="uyelikReddet">✕ Reddet</button></div>' +
+      '<p class="mesaj"></p>';
+    kart.querySelectorAll('[data-is]').forEach(function (d) {
+      d.addEventListener('click', function () {
+        var m = kart.querySelector('.mesaj');
+        kart.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+        m.textContent = 'İşleniyor…';
+        arkaUc(d.dataset.is, { gmail: b.gmail }).then(function (c) {
+          if (!c.tamam) { m.textContent = c.hata; kart.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); return; }
+          paneliYukle();
+        }).catch(function () {
+          m.textContent = 'Bağlantı kurulamadı.';
+          kart.querySelectorAll('button').forEach(function (x) { x.disabled = false; });
+        });
+      });
+    });
+    kutu.appendChild(kart);
   });
 }
 

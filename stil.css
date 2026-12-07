@@ -181,3 +181,7 @@ body.menulu .ekran { padding-bottom: 96px; }
 .sil-kutu { display: flex; flex-direction: column; gap: 10px; border: 1px solid #FF7A9A66; border-radius: 16px; padding: 14px; }
 .kart.ogrenci-satir.kapali { opacity: .5; }
 .nokta.kapali { background: var(--soluk); box-shadow: none; }
+
+/* Üyelik onayı bekleyenler */
+.kart.bekleyen { border: 1px solid #FFC85766; }
+.kart.bekleyen small { font-size: 13px; }
