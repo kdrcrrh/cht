@@ -210,3 +210,67 @@ body.menulu .ekran { padding-bottom: 96px; }
 .sifre-ipucu { border: 1px solid #7C5CFF88; }
 .sifre-ipucu .kucuk-dugme { align-self: flex-start; }
 .sifre-goster { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; letter-spacing: 2px; color: var(--neon); }
+
+/* Ders/konu geri bildirimi (1–5) */
+.geri-bildirim { display: flex; flex-direction: column; gap: 10px; background: #ffffff0d; border-radius: 16px; padding: 14px; }
+.puan { display: grid; grid-template-columns: 74px 1fr 74px; align-items: center; gap: 8px; font-size: 13px; color: var(--soluk); }
+.puan > span:last-child { text-align: right; }
+.puan-dugmeler { display: flex; justify-content: space-between; gap: 4px; }
+.puan-dugmeler button {
+  flex: 1; height: 36px; border-radius: 10px; border: 1px solid #7C5CFF66; background: none;
+  color: var(--metin); font-weight: 800; font-size: 15px; cursor: pointer;
+}
+.puan-dugmeler button.secili { background: var(--mor); border-color: var(--mor); }
+
+/* Günlük hedef ve seri */
+.hedef { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.hedef > .cubuk-yatay { flex: none; }
+.hedef > #hedef-ac { align-self: flex-start; }
+.cubuk-yatay { height: 10px; background: #ffffff14; border-radius: 999px; overflow: hidden; flex: 1; }
+.cubuk-yatay i { display: block; height: 100%; width: 0; background: var(--mor); border-radius: 999px; transition: width .4s; }
+.cubuk-yatay i.tamam { background: var(--neon); }
+.seri { font-weight: 800; font-size: 14px; color: var(--soluk); white-space: nowrap; }
+.seri.sicak { color: #FFB347; text-shadow: 0 0 10px #FF8A0066; }
+.satir-form { display: flex; gap: 8px; align-items: center; }
+.satir-form input {
+  flex: 1; min-width: 0; background: #ffffff14; border: 2px solid transparent; border-radius: 12px;
+  color: var(--metin); padding: 10px 12px; font-size: 16px; outline: none;
+}
+.satir-form input:focus { border-color: var(--mor); }
+.satir-form .kucuk-dugme { margin-top: 0; }
+
+/* Deneme formu */
+.dn-dersler { display: flex; flex-direction: column; gap: 8px; }
+.dn-satir { display: grid; grid-template-columns: 1fr 64px 64px 52px; gap: 8px; align-items: center; }
+.dn-satir.baslik { font-size: 12px; color: var(--soluk); }
+.dn-satir span { font-weight: 700; font-size: 14px; }
+.form .dn-satir input { padding: 10px 6px; text-align: center; width: 100%; }
+.dn-satir b { text-align: right; }
+.hata-yazi { color: var(--pembe) !important; }
+.form .satir.secenek { background: var(--kart); border-radius: 14px; padding: 12px; justify-content: center; font-weight: 700; }
+
+/* Raporlar */
+.tablo-kap { overflow-x: auto; background: var(--kart); border-radius: 16px; }
+.kart .tablo-kap { background: none; }
+.tablo { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tablo th { text-align: left; color: var(--soluk); font-weight: 600; padding: 10px 8px; white-space: nowrap; }
+.tablo td { padding: 8px; border-top: 1px solid #ffffff12; white-space: nowrap; }
+.tablo tr.uyari-satir td:first-child { color: var(--pembe); }
+.cubuk-satir { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 10px; align-items: center; font-size: 14px; }
+.cubuk-satir b { text-align: right; }
+.grafik.ince { gap: 3px; height: 110px; }
+
+/* Rapor yazdırma: yalnız rapor içeriği, beyaz zemin */
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  body * { visibility: hidden; }
+  #ekran-rapor, #ekran-rapor * { visibility: visible; }
+  #ekran-rapor { position: absolute; left: 0; top: 0; width: 100%; max-width: none; padding: 0; }
+  .baski-gizle, .alt-menu { display: none !important; }
+  .kart, .tablo-kap { background: #fff !important; border: 1px solid #ccc; break-inside: avoid; }
+  .soluk, .cip, .tablo th { color: #555 !important; }
+  .cip { background: #f2f2f2 !important; }
+  .cip b, .neon, h2, h3, .tablo td { color: #111 !important; }
+  .cubuk { background: #b9aee8 !important; } .cubuk-dogru, .cubuk-yatay i { background: #5a3fd6 !important; }
+  .cubuk, .cubuk-dogru, .cubuk-yatay i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

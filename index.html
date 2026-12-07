@@ -113,6 +113,16 @@
         <span class="cip yanlis">Y <b id="bugun-y">0</b></span>
         <span class="cip">B <b id="bugun-b">0</b></span>
       </div>
+      <div class="hedef">
+        <div class="odev-ust"><span class="soluk kucuk" id="hedef-yazi">Günlük hedefin yok</span><span class="seri" id="seri" title="Kesintisiz çalıştığın gün">🔥 0 gün</span></div>
+        <div class="cubuk-yatay"><i id="hedef-cubuk"></i></div>
+        <button type="button" class="kucuk-dugme ikincil" id="hedef-ac">🎯 Günlük hedef koy</button>
+        <form id="hedef-form" class="satir-form gizli" novalidate>
+          <input id="hedef-sayi" type="number" min="0" max="500" inputmode="numeric" placeholder="ör. 40 soru">
+          <button class="kucuk-dugme" type="submit">Kaydet</button>
+        </form>
+        <p class="mesaj kucuk" id="hedef-mesaj"></p>
+      </div>
     </section>
     <button class="kart bekleyen" data-git="ekran-odevlerim">
       <span><b class="neon" id="bekleyen-sayi">0</b> bekleyen ödev</span>
@@ -129,6 +139,43 @@
       <span></span>
     </header>
     <div id="odev-listesi" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 11) DENEMELERİM -->
+  <main id="ekran-denemeler" class="ekran gizli">
+    <header class="ust">
+      <span></span>
+      <h2>Denemelerim</h2>
+      <span></span>
+    </header>
+    <button class="ana-dugme" id="deneme-ekle-ac">+ Deneme ekle</button>
+    <div id="dn-ozet" class="liste"></div>
+    <div id="dn-liste" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 12) DENEME EKLE -->
+  <main id="ekran-deneme" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-denemeler">← Geri</button>
+      <h2>Deneme ekle</h2>
+      <span></span>
+    </header>
+    <form id="deneme-formu" class="form" novalidate>
+      <label>Tür <select id="dn-tur"></select></label>
+      <label>Deneme adı <input id="dn-ad" maxlength="80" placeholder="ör. 3D Türkiye Geneli 2" autocomplete="off"></label>
+      <label>Tarih <input id="dn-tarih" type="date"></label>
+      <fieldset class="secim">
+        <legend>Nerede çözdün?</legend>
+        <div class="dugme-satir iki">
+          <label class="satir secenek"><input type="radio" name="dn-yer" value="Okul"> 🏫 Okulda</label>
+          <label class="satir secenek"><input type="radio" name="dn-yer" value="Ev"> 🏠 Evde</label>
+        </div>
+      </fieldset>
+      <div id="dn-dersler" class="dn-dersler"></div>
+      <p class="buyuk">Toplam net: <span class="neon" id="dn-toplam">0</span></p>
+      <p class="mesaj" id="dn-mesaj"></p>
+      <button type="submit" class="ana-dugme" id="dn-kaydet">Kaydet</button>
+    </form>
   </main>
 
   <!-- 10) GEÇMİŞİM -->
@@ -157,8 +204,12 @@
         <input id="f-kaynak" maxlength="100" placeholder="ör. 3D TYT Matematik" autocomplete="off">
       </label>
       <p id="f-kaynak-not" class="soluk kucuk gizli"></p>
-      <label>Ders / konu
-        <input id="f-ders" maxlength="100" placeholder="ör. Matematik – Problemler" autocomplete="off">
+      <label>Ders
+        <select id="f-ders-sec"></select>
+      </label>
+      <label>Test konusu
+        <input id="f-konu" maxlength="100" list="f-konu-liste" placeholder="ör. Türev, Paragraf, Kuvvet" autocomplete="off">
+        <datalist id="f-konu-liste"></datalist>
       </label>
       <label>Cevaplarım <small class="soluk">(boş bıraktığın soru için 0 ya da nokta)</small>
         <input id="f-cevaplar" class="harfler" placeholder="ABD-CE" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -167,6 +218,13 @@
         <input id="f-anahtar" class="harfler" placeholder="ABDCCE" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </label>
       <p id="f-sayac" class="soluk sayac"></p>
+
+      <div class="geri-bildirim">
+        <p><b>Bu test nasıldı?</b> <small class="soluk">(isteğe bağlı, 1–5)</small></p>
+        <div class="puan" data-puan="zorluk"><span>Kolay</span><div class="puan-dugmeler"></div><span>Zor</span></div>
+        <div class="puan" data-puan="anlasilir"><span>Karmaşık</span><div class="puan-dugmeler"></div><span>Anlaşılır</span></div>
+        <div class="puan" data-puan="eglence"><span>Sıkıcı</span><div class="puan-dugmeler"></div><span>Eğlenceli</span></div>
+      </div>
 
       <div class="foto-satir">
         <label class="foto-kutu">
@@ -231,6 +289,7 @@
       <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
       <button class="ana-dugme ikincil-ana" data-git="ekran-kaynaklar">📚 Kaynaklar</button>
     </div>
+    <button class="ana-dugme ikincil-ana" data-git="ekran-rapor">📊 Raporlar</button>
     <button type="button" class="kucuk-dugme ikincil" id="p-ekle-ac">+ Öğrenci ekle</button>
     <form id="p-ekle" class="form kart gizli">
       <label>Ad Soyad <input id="p-e-ad" autocomplete="off"></label>
@@ -245,6 +304,42 @@
     <div id="p-ogrenciler" class="liste"><p class="soluk">Yükleniyor…</p></div>
     <h3>Verilen ödevler</h3>
     <div id="ogretmen-odevler" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 13) RAPORLAR (öğretmen) -->
+  <main id="ekran-rapor" class="ekran gizli">
+    <header class="ust baski-gizle">
+      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
+      <h2>Raporlar</h2>
+      <span></span>
+    </header>
+    <form id="rapor-formu" class="form kart baski-gizle" novalidate>
+      <label>Kimin raporu?
+        <select id="r-kapsam">
+          <option value="tumu">Tüm öğrenciler</option>
+          <option value="sinif">Bir sınıf</option>
+          <option value="ogrenci">Bir öğrenci</option>
+        </select>
+      </label>
+      <label id="r-sec-kutu" class="gizli"><span id="r-sec-ad">Sınıf</span>
+        <select id="r-sec"></select>
+      </label>
+      <label>Dönem
+        <select id="r-gun">
+          <option value="7">Son 7 gün</option>
+          <option value="30">Son 30 gün</option>
+          <option value="90">Son 90 gün</option>
+          <option value="0">Tüm zamanlar</option>
+        </select>
+      </label>
+      <p class="mesaj" id="r-mesaj"></p>
+      <button type="submit" class="ana-dugme" id="r-olustur">Rapor oluştur</button>
+    </form>
+    <div id="r-dugmeler" class="dugme-satir iki baski-gizle gizli">
+      <button type="button" class="ana-dugme ikincil-ana" id="r-yazdir">🖨️ Yazdır / PDF</button>
+      <button type="button" class="ana-dugme ikincil-ana" id="r-excel">⬇️ Excel</button>
+    </div>
+    <div id="r-icerik" class="liste rapor"></div>
   </main>
 
   <!-- 8) ÖDEV VER -->
@@ -372,6 +467,7 @@
   <nav id="alt-menu" class="alt-menu gizli">
     <button data-git="ekran-ogrenci"><span>🏠</span>Ana sayfa</button>
     <button data-git="ekran-odevlerim"><span>📚</span>Ödevler</button>
+    <button data-git="ekran-denemeler"><span>📝</span>Deneme</button>
     <button data-git="ekran-gecmis"><span>📈</span>Geçmiş</button>
   </nav>
 
