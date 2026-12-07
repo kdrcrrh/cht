@@ -20,7 +20,7 @@ body {
 }
 
 .ekran { max-width: 480px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 18px; }
-.gizli { display: none; }
+.gizli { display: none !important; }
 
 .giris { min-height: 100vh; justify-content: center; align-items: center; text-align: center; }
 .logo {
@@ -47,3 +47,37 @@ h2 { font-size: 24px; font-weight: 800; }
   padding: 16px; font-size: 18px; font-weight: 900;
 }
 .ana-dugme:disabled { opacity: .45; }
+
+.geri { background: none; border: 0; color: var(--soluk); font-size: 16px; padding: 6px 0; }
+.orta { text-align: center; align-items: center; justify-content: center; }
+.dev { font-size: 64px; font-weight: 900; line-height: 1; }
+
+.cipler { display: flex; flex-wrap: wrap; gap: 8px; }
+.cip { background: #ffffff14; border-radius: 999px; padding: 6px 12px; color: var(--soluk); }
+.cip b { color: var(--metin); }
+.cip.dogru b { color: var(--neon); }
+.cip.yanlis b, .cip.no { color: var(--pembe); }
+.cip.no { background: #FF7A9A22; font-weight: 800; }
+
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.form input {
+  background: var(--kart); border: 2px solid transparent; border-radius: 14px;
+  color: var(--metin); padding: 14px; font-size: 16px; outline: none;
+}
+.form input:focus { border-color: var(--mor); }
+.harfler { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 3px; text-transform: uppercase; }
+.sayac { min-height: 1.2em; margin-top: -6px; }
+.sayac.hata { color: var(--pembe); }
+.sayac.iyi { color: var(--neon); }
+
+.foto-satir { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.foto-kutu {
+  position: relative; aspect-ratio: 3 / 4; background: var(--kart); border: 2px dashed #7C5CFF88;
+  border-radius: 18px; display: grid !important; place-items: center; overflow: hidden; cursor: pointer;
+  font-weight: 700; color: var(--soluk); text-align: center; padding: 8px;
+}
+.foto-kutu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.foto-kutu.dolu img { display: block; }
+.foto-kutu.dolu { border-style: solid; border-color: var(--neon); }
+.foto-kutu.dolu span { position: relative; background: #17122Bcc; border-radius: 999px; padding: 4px 10px; font-size: 13px; }

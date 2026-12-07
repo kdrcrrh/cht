@@ -37,10 +37,73 @@
     </header>
     <section class="kart">
       <p class="soluk">Bugün</p>
-      <p class="buyuk"><span class="neon">0</span> soru</p>
-      <p class="soluk">Kayıt ekleme Aşama 3'te açılacak.</p>
+      <p class="buyuk"><span class="neon" id="bugun-soru">0</span> soru</p>
+      <div class="cipler">
+        <span class="cip dogru">D <b id="bugun-d">0</b></span>
+        <span class="cip yanlis">Y <b id="bugun-y">0</b></span>
+        <span class="cip">B <b id="bugun-b">0</b></span>
+      </div>
     </section>
-    <button class="ana-dugme" disabled>+ Soru ekle</button>
+    <button class="ana-dugme" id="soru-ekle-ac">+ Soru ekle</button>
+  </main>
+
+  <!-- 3) SORU EKLE -->
+  <main id="ekran-soru" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-ogrenci">← Geri</button>
+      <h2>Soru ekle</h2>
+      <span></span>
+    </header>
+    <form id="soru-formu" class="form" novalidate>
+      <label>Kaynak kitap
+        <input id="f-kaynak" maxlength="100" placeholder="ör. 3D TYT Matematik" autocomplete="off">
+      </label>
+      <label>Ders / konu
+        <input id="f-ders" maxlength="100" placeholder="ör. Matematik – Problemler" autocomplete="off">
+      </label>
+      <label>Cevaplarım <small class="soluk">(boş bıraktığın soru için -)</small>
+        <input id="f-cevaplar" class="harfler" placeholder="ABD-CE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <label>Cevap anahtarı
+        <input id="f-anahtar" class="harfler" placeholder="ABDCCE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <p id="f-sayac" class="soluk sayac"></p>
+
+      <div class="foto-satir">
+        <label class="foto-kutu">
+          <input type="file" accept="image/*" id="f-test-foto" hidden>
+          <img id="on-test" alt="">
+          <span>📷 Test fotoğrafı</span>
+        </label>
+        <label class="foto-kutu">
+          <input type="file" accept="image/*" id="f-anahtar-foto" hidden>
+          <img id="on-anahtar" alt="">
+          <span>📷 Anahtar fotoğrafı</span>
+        </label>
+      </div>
+
+      <p id="f-mesaj" class="mesaj"></p>
+      <button type="submit" class="ana-dugme" id="f-kaydet">Kaydet ve kontrol et</button>
+    </form>
+  </main>
+
+  <!-- 4) SONUÇ -->
+  <main id="ekran-sonuc" class="ekran gizli">
+    <h2>Sonuç</h2>
+    <section class="kart orta">
+      <p class="dev neon" id="s-yuzde">%0</p>
+      <p class="soluk" id="s-soru">0 soru</p>
+      <div class="cipler orta">
+        <span class="cip dogru">Doğru <b id="s-d">0</b></span>
+        <span class="cip yanlis">Yanlış <b id="s-y">0</b></span>
+        <span class="cip">Boş <b id="s-b">0</b></span>
+      </div>
+    </section>
+    <section class="kart" id="s-yanlis-kart">
+      <p class="soluk">Yanlış yaptığın sorular</p>
+      <div class="cipler" id="s-yanlislar"></div>
+    </section>
+    <button class="ana-dugme" data-git="ekran-ogrenci">Ana sayfaya dön</button>
   </main>
 
   <!-- 7) ÖĞRETMEN PANELİ (iskelet) -->
