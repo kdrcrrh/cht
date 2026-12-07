@@ -197,7 +197,10 @@
       <h3>Üyelik onayı bekleyenler <span class="etiket gecti" id="p-bekleyen-sayi">0</span></h3>
       <div id="p-bekleyenler" class="liste"></div>
     </section>
-    <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
+    <div class="dugme-satir iki">
+      <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
+      <button class="ana-dugme ikincil-ana" data-git="ekran-kaynaklar">📚 Kaynaklar</button>
+    </div>
     <h3>Öğrenciler <small class="soluk">· pembe nokta: bugün kayıt yok ya da ödevi gecikti</small></h3>
     <div id="p-ogrenciler" class="liste"><p class="soluk">Yükleniyor…</p></div>
     <h3>Verilen ödevler</h3>
@@ -235,10 +238,54 @@
     </form>
   </main>
 
+  <!-- 10) KAYNAK KİTAPLAR (sınıf düzeyine göre) -->
+  <main id="ekran-kaynaklar" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
+      <h2>Kaynaklar</h2>
+      <span></span>
+    </header>
+    <div id="ky-duzeyler" class="cipler"></div>
+    <div id="ky-liste" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 11) KAYNAK DETAYI -->
+  <main id="ekran-kaynak" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-kaynaklar">← Geri</button>
+      <h2 id="kd-ad">—</h2>
+      <span></span>
+    </header>
+    <section class="kart">
+      <div class="odev-ust"><span class="soluk" id="kd-bilgi"></span><b class="neon" id="kd-yuzde"></b></div>
+      <div class="dugme-satir">
+        <button type="button" class="kucuk-dugme ikincil" id="kd-duzenle-ac">✏️ Adını düzenle</button>
+        <button type="button" class="kucuk-dugme tehlike" id="kd-sil-ac">🗑️ Sil</button>
+      </div>
+      <form id="kd-duzenle" class="form gizli">
+        <label>Yeni ad <input id="kd-f-ad" autocomplete="off" maxlength="100"></label>
+        <p class="soluk kucuk">Ad tüm sınıflarda, tüm kayıtlarda ve ödevlerde değişir. Var olan başka bir kaynağın adını yazarsan ikisi birleşir.</p>
+        <p class="mesaj" id="kd-f-mesaj"></p>
+        <button type="submit" class="ana-dugme" id="kd-f-kaydet">Kaydet</button>
+        <button type="button" class="cikis" id="kd-f-vazgec">Vazgeç</button>
+      </form>
+      <div id="kd-sil" class="gizli sil-kutu">
+        <p><b>Bu kaynak silinsin mi?</b></p>
+        <p class="kucuk">Tüm sınıflarda bu kaynakla girilmiş <b id="kd-sil-sayi">0</b> kayıt silinir; fotoğrafları Drive <b>Çöp Kutusu</b>'na gider (30 gün geri alınabilir). Öğrencilerin listesinden de kalkar. Verilen ödevler silinmez.</p>
+        <p class="kucuk">Yalnız yazım hatasını düzeltmek istiyorsan silme, <b>Adını düzenle</b>'yi kullan.</p>
+        <p class="mesaj" id="kd-sil-mesaj"></p>
+        <button type="button" class="ana-dugme tehlike" id="kd-sil-evet">Evet, sil</button>
+        <button type="button" class="cikis" id="kd-sil-vazgec">Vazgeç</button>
+      </div>
+    </section>
+    <h3>Öğrenciler <small class="soluk">· ilk kayıtlar → son kayıtlar</small></h3>
+    <div id="kd-ogrenciler" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
   <!-- 9) ÖĞRENCİ DETAYI -->
   <main id="ekran-detay" class="ekran gizli">
     <header class="ust">
-      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
+      <button class="geri" id="d-geri">← Geri</button>
       <h2 id="d-ad">—</h2>
       <span></span>
     </header>

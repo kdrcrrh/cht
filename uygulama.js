@@ -105,6 +105,8 @@ function ekranaGit(id) {
   if (id === 'ekran-odevlerim') odevleriYukle();
   if (id === 'ekran-gecmis') gecmisiYukle();
   if (id === 'ekran-ogretmen') { paneliYukle(); ogretmenOdevleriYukle(); }
+  if (id === 'ekran-kaynaklar') kaynaklariListele();
+  if (id === 'ekran-kaynak' && acikKaynak) kaynakDetayiYukle();
 }
 
 
@@ -667,7 +669,12 @@ function bekleyenleriCiz(liste) {
 
 var GUN_ADI = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 
-function detayiAc(gmail, ad) {
+// Öğrenci detayından geri: nereden gelindiyse oraya (panel ya da kaynak detayı).
+var detayGeri = 'ekran-ogretmen';
+document.getElementById('d-geri').addEventListener('click', function () { ekranaGit(detayGeri); });
+
+function detayiAc(gmail, ad, geri) {
+  detayGeri = geri || 'ekran-ogretmen';
   yaz('d-ad', ad);
   var kutu = document.getElementById('d-icerik');
   kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
@@ -873,4 +880,154 @@ function buyukGoster(adres) {
 }
 document.getElementById('foto-buyuk').addEventListener('click', function () {
   this.classList.add('gizli');
+});
+
+// ─────────── ÖĞRETMEN: KAYNAK KİTAPLAR ───────────
+
+var kaynakSeviyeleri = [];
+var seciliSeviye = null;
+var acikKaynak = null;   // { ad, seviye }
+
+function seviyeYazi(s) { return s === '?' ? 'Sınıfı yok' : s + '. sınıf'; }
+
+function kaynaklariListele() {
+  var kutu = document.getElementById('ky-liste');
+  kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  arkaUc('kaynakListesi').then(function (c) {
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    kaynakSeviyeleri = c.seviyeler;
+    if (!kaynakSeviyeleri.some(function (s) { return s.seviye === seciliSeviye; })) {
+      seciliSeviye = kaynakSeviyeleri.length ? kaynakSeviyeleri[0].seviye : null;
+    }
+    seviyeleriCiz();
+  }).catch(function () { kutu.innerHTML = '<p class="mesaj">Bağlantı kurulamadı.</p>'; });
+}
+
+function seviyeleriCiz() {
+  var ciplar = document.getElementById('ky-duzeyler');
+  var kutu = document.getElementById('ky-liste');
+  ciplar.innerHTML = '';
+  kutu.innerHTML = '';
+  if (!kaynakSeviyeleri.length) { kutu.innerHTML = '<p class="soluk">Henüz kaynakla girilmiş kayıt yok.</p>'; return; }
+  kaynakSeviyeleri.forEach(function (s) {
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'cip secilebilir' + (s.seviye === seciliSeviye ? ' secili' : '');
+    d.innerHTML = guvenli(seviyeYazi(s.seviye)) + ' <b>' + s.kaynaklar.length + '</b>';
+    d.addEventListener('click', function () { seciliSeviye = s.seviye; seviyeleriCiz(); });
+    ciplar.appendChild(d);
+  });
+  var grup = kaynakSeviyeleri.filter(function (s) { return s.seviye === seciliSeviye; })[0];
+  grup.kaynaklar.forEach(function (k) {
+    var satir = document.createElement('button');
+    satir.className = 'kart ogrenci-satir';
+    satir.innerHTML =
+      '<span class="og-ad"><b>' + guvenli(k.ad) + '</b><small class="soluk">' +
+      k.ogrenci + ' öğrenci · ' + k.kayit + ' kayıt · son ' + guvenli(k.son) + '</small></span>' +
+      '<span class="og-sag"><b class="neon">%' + k.yuzde + '</b><small class="soluk">' + k.soru + ' soru</small></span>';
+    satir.addEventListener('click', function () {
+      acikKaynak = { ad: k.ad, seviye: grup.seviye };
+      ekranaGit('ekran-kaynak');
+    });
+    kutu.appendChild(satir);
+  });
+}
+
+function kaynakYonetimiKapat() {
+  ['kd-duzenle', 'kd-sil'].forEach(function (id) { document.getElementById(id).classList.add('gizli'); });
+  yaz('kd-f-mesaj', ''); yaz('kd-sil-mesaj', '');
+}
+
+function kaynakDetayiYukle(not) {
+  kaynakYonetimiKapat();
+  yaz('kd-ad', acikKaynak.ad);
+  yaz('kd-bilgi', seviyeYazi(acikKaynak.seviye));
+  yaz('kd-yuzde', '');
+  var kutu = document.getElementById('kd-ogrenciler');
+  kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  window.scrollTo(0, 0);
+  arkaUc('kaynakDetay', { ad: acikKaynak.ad, seviye: acikKaynak.seviye === '?' ? '?' : acikKaynak.seviye }).then(function (c) {
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    var d = c.detay;
+    acikKaynak.ad = d.ad;
+    acikKaynak.tumKayit = d.tumKayit;
+    yaz('kd-ad', d.ad);
+    yaz('kd-bilgi', seviyeYazi(acikKaynak.seviye) + ' · ' + d.ogrenciler.length + ' öğrenci · ' + d.soru + ' soru' +
+      (d.odevSayisi ? ' · ' + d.odevSayisi + ' ödev' : '') + (typeof not === 'string' ? ' — ' + not : ''));
+    yaz('kd-yuzde', '%' + d.yuzde);
+    kutu.innerHTML = '';
+    if (!d.ogrenciler.length) { kutu.innerHTML = '<p class="soluk">Bu düzeyde kayıt yok.</p>'; return; }
+    d.ogrenciler.forEach(function (o) { kutu.appendChild(kaynakOgrenciKarti(o)); });
+  }).catch(function () { kutu.innerHTML = '<p class="mesaj">Bağlantı kurulamadı.</p>'; });
+}
+
+// Öğrencinin bu kaynaktaki durumu: toplamlar, ilk→son yüzde, son kayıtların küçük grafiği.
+function kaynakOgrenciKarti(o) {
+  var kart = document.createElement('button');
+  kart.className = 'kart kaynak-ogrenci';
+  var ilerleme = '';
+  if (o.ilk !== null && o.sonra !== null) {
+    var fark = o.sonra - o.ilk;
+    var sinif = fark > 2 ? 'artis' : fark < -2 ? 'dusus' : 'sabit';
+    var ok = fark > 2 ? '▲' : fark < -2 ? '▼' : '■';
+    ilerleme = '<span class="ilerleme ' + sinif + '">%' + o.ilk + ' → %' + o.sonra + ' ' + ok + '</span>';
+  } else {
+    ilerleme = '<span class="ilerleme sabit">Tek kayıt</span>';
+  }
+  var cubuklar = o.seri.map(function (y) {
+    return '<i style="height:' + Math.max(6, y) + '%" class="' + (y >= 70 ? 'iyi' : y < 50 ? 'zayif' : '') + '"></i>';
+  }).join('');
+  var alt = [o.sinif || 'Sınıf yok', o.kayit + ' kayıt', o.soru + ' soru', 'son ' + o.sonTarih];
+  if (o.odev) alt.push('ödev ' + o.odevTeslim + '/' + o.odev);
+  kart.innerHTML =
+    '<div class="odev-ust"><b>' + guvenli(o.ad) + '</b><b class="neon">%' + o.yuzde + '</b></div>' +
+    '<small class="soluk">' + guvenli(alt.join(' · ')) + '</small>' +
+    '<div class="odev-ust">' + ilerleme + '<span class="mini-grafik">' + cubuklar + '</span></div>' +
+    (o.dersler.length ? '<small class="soluk">Son konular: ' + guvenli(o.dersler.join(', ')) + '</small>' : '') +
+    '<div class="cipler"><span class="cip dogru">D <b>' + o.dogru + '</b></span><span class="cip yanlis">Y <b>' + o.yanlis + '</b></span></div>';
+  kart.addEventListener('click', function () { detayiAc(o.gmail, o.ad, 'ekran-kaynak'); });
+  return kart;
+}
+
+document.getElementById('kd-duzenle-ac').addEventListener('click', function () {
+  kaynakYonetimiKapat();
+  document.getElementById('kd-f-ad').value = acikKaynak.ad;
+  document.getElementById('kd-duzenle').classList.remove('gizli');
+});
+document.getElementById('kd-f-vazgec').addEventListener('click', kaynakYonetimiKapat);
+
+document.getElementById('kd-duzenle').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var yeni = document.getElementById('kd-f-ad').value.trim();
+  if (yeni.length < 2) { yaz('kd-f-mesaj', 'Yeni adı yazın.'); return; }
+  var dugme = document.getElementById('kd-f-kaydet');
+  dugme.disabled = true;
+  yaz('kd-f-mesaj', 'Kaydediliyor…');
+  arkaUc('kaynakGuncelle', { eski: acikKaynak.ad, yeni: yeni }).then(function (c) {
+    dugme.disabled = false;
+    if (!c.tamam) { yaz('kd-f-mesaj', c.hata); return; }
+    acikKaynak.ad = c.sonuc.ad;
+    kaynakDetayiYukle((c.sonuc.birlesti ? '“' + c.sonuc.ad + '” ile birleştirildi' : 'Ad değişti') +
+      ': ' + c.sonuc.kayit + ' kayıt, ' + c.sonuc.odev + ' ödev güncellendi');
+  }).catch(function () { dugme.disabled = false; yaz('kd-f-mesaj', 'Bağlantı kurulamadı.'); });
+});
+
+document.getElementById('kd-sil-ac').addEventListener('click', function () {
+  kaynakYonetimiKapat();
+  yaz('kd-sil-sayi', acikKaynak.tumKayit || 0);
+  document.getElementById('kd-sil').classList.remove('gizli');
+});
+document.getElementById('kd-sil-vazgec').addEventListener('click', kaynakYonetimiKapat);
+
+document.getElementById('kd-sil-evet').addEventListener('click', function () {
+  var dugme = this;
+  dugme.disabled = true;
+  yaz('kd-sil-mesaj', 'Siliniyor…');
+  arkaUc('kaynakSil', { ad: acikKaynak.ad, onay: 'SİL' }).then(function (c) {
+    dugme.disabled = false;
+    if (!c.tamam) { yaz('kd-sil-mesaj', c.hata); return; }
+    acikKaynak = null;
+    kaynakYonetimiKapat();
+    ekranaGit('ekran-kaynaklar');
+  }).catch(function () { dugme.disabled = false; yaz('kd-sil-mesaj', 'Bağlantı kurulamadı.'); });
 });

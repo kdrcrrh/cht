@@ -185,3 +185,19 @@ body.menulu .ekran { padding-bottom: 96px; }
 /* Üyelik onayı bekleyenler */
 .kart.bekleyen { border: 1px solid #FFC85766; }
 .kart.bekleyen small { font-size: 13px; }
+
+/* Kaynak kitaplar */
+.dugme-satir.iki > * { flex: 1; }
+.ana-dugme.ikincil-ana { background: #7C5CFF44; color: var(--metin); }
+.cip.secilebilir { border: 0; font: inherit; cursor: pointer; }
+.cip.secilebilir.secili { background: var(--neon); color: #17122B; }
+.cip.secilebilir.secili b { color: #17122B; }
+.kart.kaynak-ogrenci { text-align: left; border: 0; color: inherit; font: inherit; width: 100%; }
+.ilerleme { font-weight: 800; font-size: 14px; }
+.ilerleme.artis { color: var(--neon); }
+.ilerleme.dusus { color: var(--pembe); }
+.ilerleme.sabit { color: var(--soluk); }
+.mini-grafik { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+.mini-grafik i { width: 7px; background: var(--mor); border-radius: 3px; }
+.mini-grafik i.iyi { background: var(--neon); }
+.mini-grafik i.zayif { background: var(--pembe); }
