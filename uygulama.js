@@ -17,7 +17,16 @@ function ekranGoster(id) {
   document.querySelectorAll('.ekran').forEach(function (e) {
     e.classList.toggle('gizli', e.id !== id);
   });
+  // Alt menü yalnız öğrencinin üç ana ekranında görünür; açık olan ekranın düğmesi parlar.
+  var menude = OGRENCI_MENU.indexOf(id) !== -1;
+  var menu = document.getElementById('alt-menu');
+  menu.classList.toggle('gizli', !menude);
+  document.body.classList.toggle('menulu', menude);
+  menu.querySelectorAll('button').forEach(function (d) {
+    d.classList.toggle('secili', d.dataset.git === id);
+  });
 }
+var OGRENCI_MENU = ['ekran-ogrenci', 'ekran-odevlerim', 'ekran-gecmis'];
 
 function mesaj(metin) {
   document.getElementById('giris-mesaj').textContent = metin || '';
@@ -87,6 +96,7 @@ function ekranaGit(id) {
   ekranGoster(id);
   if (id === 'ekran-ogrenci') { bugunuYukle(); odevleriYukle(); }
   if (id === 'ekran-odevlerim') odevleriYukle();
+  if (id === 'ekran-gecmis') gecmisiYukle();
   if (id === 'ekran-ogretmen') { paneliYukle(); ogretmenOdevleriYukle(); }
 }
 
@@ -469,12 +479,24 @@ function detayiAc(gmail, ad) {
   window.scrollTo(0, 0);
   arkaUc('ogrenciDetay', { gmail: gmail }).then(function (c) {
     if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
-    detayiCiz(c.detay);
+    detayiCiz(c.detay, kutu);
   });
 }
 
-function detayiCiz(d) {
-  var kutu = document.getElementById('d-icerik');
+// Öğrencinin kendi geçmişi: öğretmenin gördüğü detayın aynısı.
+function gecmisiYukle() {
+  var kutu = document.getElementById('g-icerik');
+  kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  window.scrollTo(0, 0);
+  arkaUc('gecmisim').then(function (c) {
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    detayiCiz(c.detay, kutu);
+  }).catch(function () {
+    kutu.innerHTML = '<p class="mesaj">Bağlantı kurulamadı.</p>';
+  });
+}
+
+function detayiCiz(d, kutu) {
   kutu.innerHTML = '';
 
   // 1) Son 7 gün grafiği: çubuk boyu = soru, neon kısım = doğru
