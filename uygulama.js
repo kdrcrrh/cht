@@ -387,6 +387,7 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
     dersAd: document.getElementById('f-ders-sec').value,
     konu: document.getElementById('f-konu').value.trim(),
     puan: puanlariOku(),
+    ders: document.getElementById('f-ders-sec').value + ' – ' + document.getElementById('f-konu').value.trim(),  // eski arka uç uyumu
     cevaplar: kCevap.value,
     anahtar: kAnahtar.value,
     testFoto: fotolar.test,
