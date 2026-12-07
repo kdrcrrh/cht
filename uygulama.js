@@ -134,11 +134,14 @@ function formuAc(odev) {
   ekranGoster('ekran-soru');
 }
 
-// Harf kutularında yalnız A–E ve - kalsın, büyük harfe çevrilsin.
+// Harf kutularında yalnız A–E kalsın, büyük harfe çevrilsin.
+// Cevaplarda boş soru için 0, nokta (.) ya da tire (-) yazılabilir; hepsi "-" olarak görünür.
 // (Türkçe klavyede "ı/i" vb. yanlışlıkla girilirse silinir.)
 function harfleriTemizle(kutu, bosOlabilir) {
-  var izin = bosOlabilir ? /[^A-E-]/g : /[^A-E]/g;
-  kutu.value = kutu.value.toLocaleUpperCase('en').replace(izin, '');
+  var m = kutu.value.toLocaleUpperCase('en');
+  if (bosOlabilir) m = m.replace(/[0.,]/g, '-').replace(/[^A-E-]/g, '');
+  else m = m.replace(/[^A-E]/g, '');
+  kutu.value = m;
 }
 
 var kCevap = document.getElementById('f-cevaplar');
