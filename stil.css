@@ -24,11 +24,10 @@ body {
 
 .giris { min-height: 100vh; justify-content: center; align-items: center; text-align: center; }
 .logo {
-  width: 84px; height: 84px; border-radius: 26px;
-  background: var(--mor); color: var(--neon);
-  display: grid; place-items: center; font-size: 46px; font-weight: 900;
-  box-shadow: 0 0 40px #7C5CFF88;
+  width: 220px; background: #fff; border-radius: 28px; padding: 14px 18px;
+  box-shadow: 0 0 48px #7C5CFF77;
 }
+.logo img { display: block; width: 100%; height: auto; }
 h1 { font-size: 34px; line-height: 1.1; font-weight: 900; }
 h2 { font-size: 24px; font-weight: 800; }
 .neon { color: var(--neon); }
