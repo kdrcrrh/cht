@@ -44,7 +44,21 @@
         <span class="cip">B <b id="bugun-b">0</b></span>
       </div>
     </section>
+    <button class="kart bekleyen" data-git="ekran-odevlerim">
+      <span><b class="neon" id="bekleyen-sayi">0</b> bekleyen ödev</span>
+      <span class="soluk">Gör →</span>
+    </button>
     <button class="ana-dugme" id="soru-ekle-ac">+ Soru ekle</button>
+  </main>
+
+  <!-- 5) ÖDEVLERİM -->
+  <main id="ekran-odevlerim" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-ogrenci">← Geri</button>
+      <h2>Ödevlerim</h2>
+      <span></span>
+    </header>
+    <div id="odev-listesi" class="liste"><p class="soluk">Yükleniyor…</p></div>
   </main>
 
   <!-- 3) SORU EKLE -->
@@ -55,6 +69,7 @@
       <span></span>
     </header>
     <form id="soru-formu" class="form" novalidate>
+      <p id="f-odev" class="odev-serit gizli"></p>
       <label>Kaynak kitap
         <input id="f-kaynak" maxlength="100" placeholder="ör. 3D TYT Matematik" autocomplete="off">
       </label>
@@ -115,12 +130,40 @@
       </div>
       <button class="cikis" data-cikis>Çıkış</button>
     </header>
-    <section class="kart">
-      <p class="soluk">Bugün kayıt giren</p>
-      <p class="buyuk"><span class="neon">0</span> öğrenci</p>
-      <p class="soluk">Öğrenci listesi ve ödev verme Aşama 3'te açılacak.</p>
-    </section>
-    <button class="ana-dugme" disabled>+ Ödev ver</button>
+    <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
+    <h3>Verilen ödevler</h3>
+    <div id="ogretmen-odevler" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 8) ÖDEV VER -->
+  <main id="ekran-odev-ver" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
+      <h2>Ödev ver</h2>
+      <span></span>
+    </header>
+    <form id="odev-formu" class="form" novalidate>
+      <label>Kaynak kitap
+        <input id="o-kaynak" maxlength="100" placeholder="ör. 3D TYT Matematik" autocomplete="off">
+      </label>
+      <label>Sayfalar
+        <input id="o-sayfalar" maxlength="100" placeholder="ör. 45–52" autocomplete="off">
+      </label>
+      <label>Son tarih
+        <input id="o-son" type="date">
+      </label>
+      <fieldset class="secim">
+        <legend>Kime</legend>
+        <label class="satir"><input type="radio" name="kime" value="TÜMÜ" checked> Tüm sınıf</label>
+        <label class="satir"><input type="radio" name="kime" value="SEC"> Seçerek</label>
+        <div id="o-ogrenciler" class="ogrenci-sec gizli"></div>
+      </fieldset>
+      <label>Not <small class="soluk">(isteğe bağlı)</small>
+        <input id="o-not" maxlength="100" placeholder="ör. Çözümleri de yazın" autocomplete="off">
+      </label>
+      <p id="o-mesaj" class="mesaj"></p>
+      <button type="submit" class="ana-dugme" id="o-gonder">Ödevi gönder</button>
+    </form>
   </main>
 
   <script src="ayar.js"></script>

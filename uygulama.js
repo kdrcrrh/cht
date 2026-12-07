@@ -56,11 +56,10 @@ function kimimBen() {
     var k = c.kullanici;
     if (k.rol === 'ogretmen') {
       document.getElementById('ogretmen-ad').textContent = k.ad;
-      ekranGoster('ekran-ogretmen');
+      ekranaGit('ekran-ogretmen');
     } else {
       document.getElementById('ogrenci-ad').textContent = k.ad;
-      ekranGoster('ekran-ogrenci');
-      bugunuYukle();
+      ekranaGit('ekran-ogrenci');
     }
   }).catch(function () {
     mesaj('Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.');
@@ -80,11 +79,16 @@ document.querySelectorAll('[data-cikis]').forEach(function (d) {
 
 // data-git="ekran-..." olan düğmeler o ekrana götürür.
 document.querySelectorAll('[data-git]').forEach(function (d) {
-  d.addEventListener('click', function () {
-    ekranGoster(d.dataset.git);
-    if (d.dataset.git === 'ekran-ogrenci') bugunuYukle();
-  });
+  d.addEventListener('click', function () { ekranaGit(d.dataset.git); });
 });
+
+// Ekranı açar ve o ekranın güncel verisini yükler.
+function ekranaGit(id) {
+  ekranGoster(id);
+  if (id === 'ekran-ogrenci') { bugunuYukle(); odevleriYukle(); }
+  if (id === 'ekran-odevlerim') odevleriYukle();
+  if (id === 'ekran-ogretmen') ogretmenOdevleriYukle();
+}
 
 
 // ─────────── ÖĞRENCİ ANA SAYFA ───────────
@@ -108,14 +112,27 @@ var fotolar = { test: '', anahtar: '' };   // küçültülmüş fotoğraflar (ba
 
 function formMesaj(metin) { yaz('f-mesaj', metin || ''); }
 
-document.getElementById('soru-ekle-ac').addEventListener('click', function () {
+var formOdevi = null;   // ödev teslimi yapılıyorsa o ödev
+
+document.getElementById('soru-ekle-ac').addEventListener('click', function () { formuAc(null); });
+
+// Soru ekle formunu boş açar. Ödev verilirse kaynak ve konu dolu gelir.
+function formuAc(odev) {
+  formOdevi = odev;
   document.getElementById('soru-formu').reset();
+  var serit = document.getElementById('f-odev');
+  serit.classList.toggle('gizli', !odev);
+  if (odev) {
+    serit.textContent = 'Ödev teslimi: ' + odev.kaynak + ' · s. ' + odev.sayfalar;
+    document.getElementById('f-kaynak').value = odev.kaynak;
+    document.getElementById('f-ders').value = 'Ödev s. ' + odev.sayfalar;
+  }
   fotolar = { test: '', anahtar: '' };
   document.querySelectorAll('.foto-kutu').forEach(function (k) { k.classList.remove('dolu'); });
   sayaciGuncelle();
   formMesaj('');
   ekranGoster('ekran-soru');
-});
+}
 
 // Harf kutularında yalnız A–E ve - kalsın, büyük harfe çevrilsin.
 // (Türkçe klavyede "ı/i" vb. yanlışlıkla girilirse silinir.)
@@ -191,7 +208,8 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
     cevaplar: kCevap.value,
     anahtar: kAnahtar.value,
     testFoto: fotolar.test,
-    anahtarFoto: fotolar.anahtar
+    anahtarFoto: fotolar.anahtar,
+    odevNo: formOdevi ? formOdevi.no : ''
   };
   if (!veri.kaynak) return formMesaj('Kaynak kitabı yazın.');
   if (!veri.ders) return formMesaj('Ders/konu yazın.');
@@ -258,3 +276,148 @@ window.onload = function () {
 
 // Ana ekrana eklenebilir uygulama (çevrimdışı önbellek yok, yalnız kurulum için).
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+
+// ─────────── ÖDEVLERİM (öğrenci) ───────────
+
+var DURUM_YAZI = { bekliyor: 'Bekliyor', teslim: 'Teslim edildi', gec: 'Geç teslim', gecti: 'Süresi geçti' };
+
+// Metni HTML'e güvenle koymak için (tablodaki yazı kod gibi çalışmasın).
+function guvenli(m) {
+  return String(m).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function odevleriYukle() {
+  arkaUc('odevlerim').then(function (c) {
+    if (!c.tamam) return;
+    var bekleyen = c.odevler.filter(function (o) { return o.durum === 'bekliyor'; });
+    yaz('bekleyen-sayi', bekleyen.length);
+    odevleriCiz(c.odevler);
+  });
+}
+
+function odevleriCiz(odevler) {
+  var kutu = document.getElementById('odev-listesi');
+  if (!odevler.length) { kutu.innerHTML = '<p class="soluk">Henüz ödev yok. 🎉</p>'; return; }
+  // Sıra: bekleyen, süresi geçen, teslim edilenler
+  var sira = { bekliyor: 0, gecti: 1, gec: 2, teslim: 3 };
+  odevler.sort(function (a, b) { return sira[a.durum] - sira[b.durum]; });
+  kutu.innerHTML = '';
+  odevler.forEach(function (o) {
+    var kart = document.createElement('section');
+    kart.className = 'kart odev ' + o.durum;
+    kart.innerHTML =
+      '<div class="odev-ust"><b>' + guvenli(o.kaynak) + '</b><span class="etiket ' + o.durum + '">' + DURUM_YAZI[o.durum] + '</span></div>' +
+      '<p>Sayfa ' + guvenli(o.sayfalar) + '</p>' +
+      '<p class="soluk">Son tarih: ' + o.sonTarih + '</p>' +
+      (o.not ? '<p class="soluk">Not: ' + guvenli(o.not) + '</p>' : '');
+    if (o.durum === 'bekliyor' || o.durum === 'gecti') {
+      var d = document.createElement('button');
+      d.className = 'kucuk-dugme';
+      d.textContent = 'Teslim et';
+      d.addEventListener('click', function () { formuAc(o); });
+      kart.appendChild(d);
+    }
+    kutu.appendChild(kart);
+  });
+}
+
+
+// ─────────── ÖĞRETMEN: ÖDEV LİSTESİ ───────────
+
+function ogretmenOdevleriYukle() {
+  arkaUc('odevListesi').then(function (c) {
+    var kutu = document.getElementById('ogretmen-odevler');
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    if (!c.odevler.length) { kutu.innerHTML = '<p class="soluk">Henüz ödev verilmedi.</p>'; return; }
+    kutu.innerHTML = '';
+    c.odevler.forEach(function (o) {
+      var tamam = o.kisi > 0 && o.teslim === o.kisi;
+      var kart = document.createElement('section');
+      kart.className = 'kart odev';
+      kart.innerHTML =
+        '<div class="odev-ust"><b>' + guvenli(o.kaynak) + '</b>' +
+        '<span class="etiket ' + (tamam ? 'teslim' : (o.gecti ? 'gecti' : 'bekliyor')) + '">' +
+        o.teslim + ' / ' + o.kisi + ' teslim</span></div>' +
+        '<p>Sayfa ' + guvenli(o.sayfalar) + '</p>' +
+        '<p class="soluk">Son tarih: ' + o.sonTarih + (o.gecti ? ' (geçti)' : '') + '</p>' +
+        (o.eksikler.length ? '<p class="eksik">Teslim etmeyen: ' + o.eksikler.map(guvenli).join(', ') + '</p>' : '');
+      kutu.appendChild(kart);
+    });
+  });
+}
+
+
+// ─────────── ÖĞRETMEN: ÖDEV VER ───────────
+
+function odevMesaj(m) { yaz('o-mesaj', m || ''); }
+
+document.getElementById('odev-ver-ac').addEventListener('click', function () {
+  document.getElementById('odev-formu').reset();
+  document.getElementById('o-ogrenciler').classList.add('gizli');
+  // Varsayılan son tarih: 1 hafta sonra; geçmiş tarih seçilemesin.
+  var bugun = new Date();
+  var hafta = new Date(Date.now() + 7 * 864e5);
+  document.getElementById('o-son').min = isoGun(bugun);
+  document.getElementById('o-son').value = isoGun(hafta);
+  odevMesaj('');
+  ekranGoster('ekran-odev-ver');
+  ogrencileriYukle();
+});
+
+function isoGun(t) {
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+}
+
+function ogrencileriYukle() {
+  var kutu = document.getElementById('o-ogrenciler');
+  kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  arkaUc('ogrenciler').then(function (c) {
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    kutu.innerHTML = '';
+    c.ogrenciler.forEach(function (s) {
+      var l = document.createElement('label');
+      l.className = 'satir';
+      l.innerHTML = '<input type="checkbox" value="' + guvenli(s.gmail) + '"> ' + guvenli(s.ad);
+      kutu.appendChild(l);
+    });
+  });
+}
+
+document.querySelectorAll('input[name="kime"]').forEach(function (r) {
+  r.addEventListener('change', function () {
+    document.getElementById('o-ogrenciler').classList.toggle('gizli', r.value !== 'SEC' || !r.checked);
+  });
+});
+
+document.getElementById('odev-formu').addEventListener('submit', function (olay) {
+  olay.preventDefault();
+  var secim = document.querySelector('input[name="kime"]:checked').value;
+  var veri = {
+    kaynak: document.getElementById('o-kaynak').value.trim(),
+    sayfalar: document.getElementById('o-sayfalar').value.trim(),
+    sonTarih: document.getElementById('o-son').value,
+    not: document.getElementById('o-not').value.trim(),
+    kime: secim === 'TÜMÜ' ? 'TÜMÜ' :
+      Array.prototype.map.call(document.querySelectorAll('#o-ogrenciler input:checked'), function (k) { return k.value; })
+  };
+  if (!veri.kaynak) return odevMesaj('Kaynak kitabı yazın.');
+  if (!veri.sayfalar) return odevMesaj('Sayfa aralığını yazın.');
+  if (!veri.sonTarih) return odevMesaj('Son tarihi seçin.');
+  if (veri.kime !== 'TÜMÜ' && !veri.kime.length) return odevMesaj('En az bir öğrenci seçin.');
+
+  var dugme = document.getElementById('o-gonder');
+  dugme.disabled = true;
+  dugme.textContent = 'Gönderiliyor…';
+  arkaUc('odevVer', veri).then(function (c) {
+    if (!c.tamam) { odevMesaj(c.hata); return; }
+    ekranaGit('ekran-ogretmen');
+  }).catch(function () {
+    odevMesaj('Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.');
+  }).then(function () {
+    dugme.disabled = false;
+    dugme.textContent = 'Ödevi gönder';
+  });
+});
