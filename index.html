@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cerrah Hoca Takipte</title>
+  <meta name="theme-color" content="#17122B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hoca Takipte">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="simge.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="simge-192.png">
+  <link rel="stylesheet" href="stil.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- 1) GİRİŞ EKRANI -->
+  <main id="ekran-giris" class="ekran giris">
+    <div class="logo">✓</div>
+    <h1>Cerrah Hoca<br><span class="neon">Takipte</span></h1>
+    <p class="soluk">Her gün çöz, kaydet, gelişimini gör.</p>
+    <div id="google-dugme"></div>
+    <p id="giris-mesaj" class="mesaj"></p>
+    <a class="kucuk-bag" href="gizlilik.html">Gizlilik</a>
+  </main>
+
+  <!-- 2) ÖĞRENCİ ANA SAYFA (iskelet) -->
+  <main id="ekran-ogrenci" class="ekran gizli">
+    <header class="ust">
+      <div>
+        <p class="soluk">Merhaba,</p>
+        <h2 id="ogrenci-ad">—</h2>
+      </div>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <section class="kart">
+      <p class="soluk">Bugün</p>
+      <p class="buyuk"><span class="neon">0</span> soru</p>
+      <p class="soluk">Kayıt ekleme Aşama 3'te açılacak.</p>
+    </section>
+    <button class="ana-dugme" disabled>+ Soru ekle</button>
+  </main>
+
+  <!-- 7) ÖĞRETMEN PANELİ (iskelet) -->
+  <main id="ekran-ogretmen" class="ekran gizli">
+    <header class="ust">
+      <div>
+        <p class="soluk">Panel</p>
+        <h2 id="ogretmen-ad">Cerrah Hoca</h2>
+      </div>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <section class="kart">
+      <p class="soluk">Bugün kayıt giren</p>
+      <p class="buyuk"><span class="neon">0</span> öğrenci</p>
+      <p class="soluk">Öğrenci listesi ve ödev verme Aşama 3'te açılacak.</p>
+    </section>
+    <button class="ana-dugme" disabled>+ Ödev ver</button>
+  </main>
+
+  <script src="ayar.js"></script>
+  <script src="uygulama.js"></script>
+</body>
+</html>

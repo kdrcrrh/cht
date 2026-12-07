@@ -1,0 +1,49 @@
+/* CERRAH HOCA TAKİPTE – STİL A: Gece moru + neon yeşil */
+:root {
+  --zemin: #17122B;
+  --kart: #2A2148;
+  --mor: #7C5CFF;
+  --neon: #C6F432;
+  --metin: #F4F1FF;
+  --soluk: #B9AEE8;
+  --pembe: #FF7A9A;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 80% -10%, #3a2a7a 0, var(--zemin) 55%);
+  color: var(--metin);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+.ekran { max-width: 480px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 18px; }
+.gizli { display: none; }
+
+.giris { min-height: 100vh; justify-content: center; align-items: center; text-align: center; }
+.logo {
+  width: 84px; height: 84px; border-radius: 26px;
+  background: var(--mor); color: var(--neon);
+  display: grid; place-items: center; font-size: 46px; font-weight: 900;
+  box-shadow: 0 0 40px #7C5CFF88;
+}
+h1 { font-size: 34px; line-height: 1.1; font-weight: 900; }
+h2 { font-size: 24px; font-weight: 800; }
+.neon { color: var(--neon); }
+.soluk { color: var(--soluk); }
+.mesaj { color: var(--pembe); min-height: 1.2em; }
+.kucuk-bag { color: var(--soluk); font-size: 13px; }
+
+.ust { display: flex; justify-content: space-between; align-items: center; }
+.cikis { background: none; border: 1px solid var(--soluk); color: var(--soluk); border-radius: 999px; padding: 6px 14px; }
+
+.kart { background: var(--kart); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.buyuk { font-size: 30px; font-weight: 900; }
+
+.ana-dugme {
+  background: var(--neon); color: var(--zemin); border: 0; border-radius: 18px;
+  padding: 16px; font-size: 18px; font-weight: 900;
+}
+.ana-dugme:disabled { opacity: .45; }
