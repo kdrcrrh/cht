@@ -130,7 +130,13 @@
       </div>
       <button class="cikis" data-cikis>Çıkış</button>
     </header>
+    <section class="kart ozet-satir">
+      <div><p class="buyuk"><span class="neon" id="p-giren">0</span><span class="soluk kucuk"> / <span id="p-toplam">0</span></span></p><p class="soluk">bugün kayıt giren</p></div>
+      <div><p class="buyuk neon" id="p-soru">0</p><p class="soluk">bugün çözülen soru</p></div>
+    </section>
     <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
+    <h3>Öğrenciler <small class="soluk">· pembe nokta: bugün kayıt yok ya da ödevi gecikti</small></h3>
+    <div id="p-ogrenciler" class="liste"><p class="soluk">Yükleniyor…</p></div>
     <h3>Verilen ödevler</h3>
     <div id="ogretmen-odevler" class="liste"><p class="soluk">Yükleniyor…</p></div>
   </main>
@@ -165,6 +171,19 @@
       <button type="submit" class="ana-dugme" id="o-gonder">Ödevi gönder</button>
     </form>
   </main>
+
+  <!-- 9) ÖĞRENCİ DETAYI -->
+  <main id="ekran-detay" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
+      <h2 id="d-ad">—</h2>
+      <span></span>
+    </header>
+    <div id="d-icerik" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- Büyük fotoğraf görünümü -->
+  <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
   <script src="uygulama.js"></script>

@@ -109,3 +109,31 @@ button.kart.bekleyen {
 .form .satir input { width: 20px; height: 20px; accent-color: var(--neon); padding: 0; }
 .ogrenci-sec { background: var(--kart); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .form input[type="date"] { color-scheme: dark; }
+
+/* Öğretmen paneli */
+.kucuk { font-size: 14px; }
+h3 small { font-size: 12px; font-weight: 500; }
+.ozet-satir { flex-direction: row; justify-content: space-around; text-align: center; }
+button.ogrenci-satir {
+  flex-direction: row; align-items: center; gap: 12px; border: 0; color: var(--metin);
+  font: inherit; text-align: left; cursor: pointer; padding: 14px 16px;
+}
+.nokta { width: 12px; height: 12px; border-radius: 50%; background: var(--neon); flex: none; }
+.nokta.uyari { background: var(--pembe); box-shadow: 0 0 10px var(--pembe); }
+.og-ad { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.og-sag { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.og-ad small, .og-sag small { font-size: 12px; }
+
+/* Haftalık grafik */
+.grafik { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 8px; }
+.cubuk-sutun { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+.cubuk-sutun small { font-size: 11px; }
+.cubuk { width: 100%; max-width: 30px; min-height: 3px; background: var(--mor); border-radius: 8px 8px 4px 4px; display: flex; align-items: flex-end; overflow: hidden; }
+.cubuk-dogru { width: 100%; background: var(--neon); }
+.kucuk-dugme.ikincil { background: #7C5CFF44; color: var(--metin); }
+
+/* Büyük fotoğraf */
+.foto-buyuk { position: fixed; inset: 0; background: #000e; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; }
+.foto-buyuk img { max-width: 100%; max-height: 88vh; object-fit: contain; border-radius: 8px; }
+.foto-buyuk p { color: var(--soluk); font-size: 13px; }
+.foto-kutu.dolu span { align-self: end; margin-bottom: 6px; }

@@ -87,7 +87,7 @@ function ekranaGit(id) {
   ekranGoster(id);
   if (id === 'ekran-ogrenci') { bugunuYukle(); odevleriYukle(); }
   if (id === 'ekran-odevlerim') odevleriYukle();
-  if (id === 'ekran-ogretmen') ogretmenOdevleriYukle();
+  if (id === 'ekran-ogretmen') { paneliYukle(); ogretmenOdevleriYukle(); }
 }
 
 
@@ -423,4 +423,155 @@ document.getElementById('odev-formu').addEventListener('submit', function (olay)
     dugme.disabled = false;
     dugme.textContent = 'Ödevi gönder';
   });
+});
+
+// ─────────── ÖĞRETMEN PANELİ: ÖĞRENCİ LİSTESİ ───────────
+
+function paneliYukle() {
+  arkaUc('panel').then(function (c) {
+    var kutu = document.getElementById('p-ogrenciler');
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    var p = c.panel;
+    yaz('p-giren', p.bugunGiren);
+    yaz('p-toplam', p.ogrenciSayisi);
+    yaz('p-soru', p.bugunSoru);
+    if (!p.ogrenciler.length) {
+      kutu.innerHTML = '<p class="soluk">Listede öğrenci yok. E-Tablo › Öğrenciler sayfasına ekleyin.</p>';
+      return;
+    }
+    kutu.innerHTML = '';
+    p.ogrenciler.forEach(function (s) {
+      var satir = document.createElement('button');
+      satir.className = 'kart ogrenci-satir';
+      var alt = [];
+      alt.push(s.bugunKayit ? 'Bugün ' + s.bugunSoru + ' soru' : 'Bugün kayıt yok');
+      if (s.geciken) alt.push(s.geciken + ' ödev gecikti');
+      satir.innerHTML =
+        '<span class="nokta' + (s.uyari ? ' uyari' : '') + '"></span>' +
+        '<span class="og-ad"><b>' + guvenli(s.ad) + '</b><small class="' + (s.uyari ? 'eksik' : 'soluk') + '">' + alt.join(' · ') + '</small></span>' +
+        '<span class="og-sag"><b class="neon">' + (s.haftaYuzde === null ? '–' : '%' + s.haftaYuzde) + '</b><small class="soluk">7 gün · ' + s.haftaSoru + ' soru</small></span>';
+      satir.addEventListener('click', function () { detayiAc(s.gmail, s.ad); });
+      kutu.appendChild(satir);
+    });
+  });
+}
+
+
+// ─────────── ÖĞRENCİ DETAYI ───────────
+
+var GUN_ADI = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+
+function detayiAc(gmail, ad) {
+  yaz('d-ad', ad);
+  var kutu = document.getElementById('d-icerik');
+  kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  ekranGoster('ekran-detay');
+  window.scrollTo(0, 0);
+  arkaUc('ogrenciDetay', { gmail: gmail }).then(function (c) {
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    detayiCiz(c.detay);
+  });
+}
+
+function detayiCiz(d) {
+  var kutu = document.getElementById('d-icerik');
+  kutu.innerHTML = '';
+
+  // 1) Son 7 gün grafiği: çubuk boyu = soru, neon kısım = doğru
+  var enCok = Math.max.apply(null, d.hafta.map(function (g) { return g.soru; }).concat([1]));
+  var grafik = d.hafta.map(function (g) {
+    var gunAd = GUN_ADI[new Date(g.gun + 'T12:00:00').getDay()];
+    var boy = Math.round(g.soru / enCok * 100);
+    var dogruOran = g.soru ? Math.round(g.dogru / g.soru * 100) : 0;
+    return '<div class="cubuk-sutun"><small>' + (g.soru || '') + '</small>' +
+      '<div class="cubuk" style="height:' + boy + '%"><div class="cubuk-dogru" style="height:' + dogruOran + '%"></div></div>' +
+      '<small class="soluk">' + gunAd + '</small></div>';
+  }).join('');
+  var t = d.haftaToplam;
+  var ozet = document.createElement('section');
+  ozet.className = 'kart';
+  ozet.innerHTML =
+    '<div class="odev-ust"><span class="soluk">Son 7 gün</span><b class="neon">%' + t.yuzde + '</b></div>' +
+    '<div class="grafik">' + grafik + '</div>' +
+    '<div class="cipler"><span class="cip">' + t.soru + ' soru</span>' +
+    '<span class="cip dogru">D <b>' + t.dogru + '</b></span>' +
+    '<span class="cip yanlis">Y <b>' + t.yanlis + '</b></span>' +
+    '<span class="cip">B <b>' + t.bos + '</b></span></div>';
+  kutu.appendChild(ozet);
+
+  // 2) Ödevler
+  if (d.odevler.length) {
+    var od = document.createElement('section');
+    od.className = 'kart';
+    od.innerHTML = '<span class="soluk">Ödevler</span>' + d.odevler.map(function (o) {
+      return '<div class="odev-ust"><span>' + guvenli(o.kaynak) + ' · s. ' + guvenli(o.sayfalar) + '</span>' +
+        '<span class="etiket ' + o.durum + '">' + DURUM_YAZI[o.durum] + '</span></div>';
+    }).join('');
+    kutu.appendChild(od);
+  }
+
+  // 3) Kayıtlar (en yeni üstte, son 30)
+  var baslik = document.createElement('h3');
+  baslik.textContent = 'Kayıtlar';
+  kutu.appendChild(baslik);
+  if (!d.kayitlar.length) {
+    var bos = document.createElement('p');
+    bos.className = 'soluk';
+    bos.textContent = 'Henüz kayıt yok.';
+    kutu.appendChild(bos);
+  }
+  d.kayitlar.forEach(function (k) {
+    var kart = document.createElement('section');
+    kart.className = 'kart';
+    kart.innerHTML =
+      '<div class="odev-ust"><b>' + guvenli(k.kaynak) + '</b><b class="neon">%' + k.yuzde + '</b></div>' +
+      '<p class="soluk">' + guvenli(k.ders) + (k.odevNo ? ' · <span class="neon">Ödev</span>' : '') + '</p>' +
+      '<p class="soluk kucuk">' + k.tarih + '</p>' +
+      '<div class="cipler"><span class="cip">' + k.soru + ' soru</span>' +
+      '<span class="cip dogru">D <b>' + k.dogru + '</b></span>' +
+      '<span class="cip yanlis">Y <b>' + k.yanlis + '</b></span>' +
+      '<span class="cip">B <b>' + k.bos + '</b></span></div>' +
+      (k.yanlisNolar ? '<p class="eksik">Yanlışlar: ' + guvenli(k.yanlisNolar.split(' ').join(', ')) + '</p>' : '');
+    var fotoKutu = document.createElement('div');
+    fotoKutu.className = 'foto-satir';
+    var d1 = document.createElement('button');
+    d1.className = 'kucuk-dugme ikincil';
+    d1.textContent = '📷 Fotoğrafları göster';
+    d1.addEventListener('click', function () {
+      d1.remove();
+      [k.testFoto, k.anahtarFoto].forEach(function (id, i) {
+        var kap = document.createElement('div');
+        kap.className = 'foto-kutu dolu';
+        kap.innerHTML = '<img alt=""><span>' + (i ? 'Anahtar' : 'Test') + '</span>';
+        fotoKutu.appendChild(kap);
+        fotoyuYukle(id, kap);
+      });
+    });
+    kart.appendChild(d1);
+    kart.appendChild(fotoKutu);
+    kutu.appendChild(kart);
+  });
+}
+
+function fotoyuYukle(id, kap) {
+  var img = kap.querySelector('img');
+  var etiket = kap.querySelector('span');
+  if (!id) { etiket.textContent = 'Fotoğraf yok'; return; }
+  var ad = etiket.textContent;
+  etiket.textContent = 'Yükleniyor…';
+  arkaUc('foto', { id: id }).then(function (c) {
+    if (!c.tamam) { etiket.textContent = c.hata; return; }
+    img.src = c.foto;
+    etiket.textContent = ad;
+    kap.addEventListener('click', function () { buyukGoster(c.foto); });
+  });
+}
+
+function buyukGoster(adres) {
+  var k = document.getElementById('foto-buyuk');
+  k.querySelector('img').src = adres;
+  k.classList.remove('gizli');
+}
+document.getElementById('foto-buyuk').addEventListener('click', function () {
+  this.classList.add('gizli');
 });
