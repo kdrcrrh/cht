@@ -22,6 +22,13 @@
     <h1>Cerrah Hoca<br><span class="neon">Takipte</span></h1>
     <p class="soluk">Her gün çöz, kaydet, gelişimini gör.</p>
     <div id="google-dugme"></div>
+    <p class="ayrac soluk">ya da şifreyle gir</p>
+    <form id="sifre-formu" class="form giris-formu" novalidate>
+      <input id="s-gmail" type="email" inputmode="email" autocomplete="username" placeholder="Gmail adresin" autocapitalize="none">
+      <input id="s-sifre" type="password" autocomplete="current-password" placeholder="Şifren">
+      <button type="submit" class="ana-dugme" id="s-gonder">Şifreyle gir</button>
+      <button type="button" class="kucuk-bag duz" id="s-unuttum">Şifremi unuttum / şifrem yok</button>
+    </form>
     <p id="giris-mesaj" class="mesaj"></p>
     <a class="kucuk-bag" href="gizlilik.html">Gizlilik</a>
   </main>
@@ -51,6 +58,24 @@
     <a class="kucuk-bag" href="gizlilik.html">Gizlilik</a>
   </main>
 
+  <!-- 1d) ŞİFRE BELİRLE / DEĞİŞTİR -->
+  <main id="ekran-sifre" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" id="sf-geri">← Geri</button>
+      <h2 id="sf-baslik">Şifre belirle</h2>
+      <span></span>
+    </header>
+    <p class="soluk kucuk">Şifren olursa başka telefon ya da bilgisayarda Google hesabı eklemeden <b id="sf-gmail">—</b> ve şifrenle girebilirsin. Unutursan Google ile girip burada yenisini belirlersin.</p>
+    <form id="sifre-belirle" class="form" novalidate>
+      <label id="sf-eski-kutu" class="gizli">Mevcut şifren <input id="sf-eski" type="password" autocomplete="current-password"></label>
+      <input type="email" id="sf-kullanici" autocomplete="username" class="gizli" tabindex="-1" aria-hidden="true">
+      <label>Yeni şifre <input id="sf-yeni" type="password" autocomplete="new-password" placeholder="en az 8 karakter, harf ve rakam"></label>
+      <label>Yeni şifre (tekrar) <input id="sf-yeni2" type="password" autocomplete="new-password"></label>
+      <p id="sf-mesaj" class="mesaj"></p>
+      <button type="submit" class="ana-dugme" id="sf-kaydet">Şifreyi kaydet</button>
+    </form>
+  </main>
+
   <!-- 1c) ÜYELİK ONAY BEKLİYOR -->
   <main id="ekran-bekliyor" class="ekran gizli">
     <header class="ust">
@@ -73,8 +98,13 @@
         <p class="soluk">Merhaba,</p>
         <h2 id="ogrenci-ad">—</h2>
       </div>
-      <button class="cikis" data-cikis>Çıkış</button>
+      <div class="ust-dugmeler"><button class="cikis" data-sifre title="Şifre">🔑</button><button class="cikis" data-cikis>Çıkış</button></div>
     </header>
+    <section class="kart sifre-ipucu gizli" id="sifre-ipucu">
+      <p><b>🔑 Şifre belirle</b></p>
+      <p class="soluk kucuk">Başka telefon ya da bilgisayarda Google hesabı eklemeden Gmail adresin ve şifrenle girebilirsin.</p>
+      <button type="button" class="kucuk-dugme" data-sifre>Şifre belirle</button>
+    </section>
     <section class="kart">
       <p class="soluk">Bugün</p>
       <p class="buyuk"><span class="neon" id="bugun-soru">0</span> soru</p>
@@ -187,7 +217,7 @@
         <p class="soluk">Panel</p>
         <h2 id="ogretmen-ad">Cerrah Hoca</h2>
       </div>
-      <button class="cikis" data-cikis>Çıkış</button>
+      <div class="ust-dugmeler"><button class="cikis" data-sifre title="Şifre">🔑</button><button class="cikis" data-cikis>Çıkış</button></div>
     </header>
     <section class="kart ozet-satir">
       <div><p class="buyuk"><span class="neon" id="p-giren">0</span><span class="soluk kucuk"> / <span id="p-toplam">0</span></span></p><p class="soluk">bugün kayıt giren</p></div>
@@ -201,6 +231,16 @@
       <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
       <button class="ana-dugme ikincil-ana" data-git="ekran-kaynaklar">📚 Kaynaklar</button>
     </div>
+    <button type="button" class="kucuk-dugme ikincil" id="p-ekle-ac">+ Öğrenci ekle</button>
+    <form id="p-ekle" class="form kart gizli">
+      <label>Ad Soyad <input id="p-e-ad" autocomplete="off"></label>
+      <label>Gmail <input id="p-e-gmail" type="email" autocapitalize="none" autocomplete="off"></label>
+      <label>Okul numarası <input id="p-e-no" inputmode="numeric" autocomplete="off"></label>
+      <label>Sınıf (ör. 9/A) <input id="p-e-sinif" autocomplete="off"></label>
+      <p class="mesaj" id="p-e-mesaj"></p>
+      <button type="submit" class="ana-dugme" id="p-e-kaydet">Ekle</button>
+      <button type="button" class="cikis" id="p-e-vazgec">Vazgeç</button>
+    </form>
     <h3>Öğrenciler <small class="soluk">· pembe nokta: bugün kayıt yok ya da ödevi gecikti</small></h3>
     <div id="p-ogrenciler" class="liste"><p class="soluk">Yükleniyor…</p></div>
     <h3>Verilen ödevler</h3>
@@ -295,6 +335,19 @@
         <button type="button" class="kucuk-dugme ikincil" id="d-duzenle-ac">✏️ Düzenle</button>
         <button type="button" class="kucuk-dugme tehlike" id="d-sil-ac">🗑️ Sil</button>
       </div>
+      <div class="odev-ust"><span class="soluk kucuk" id="d-sifre-durum">Şifre: —</span></div>
+      <div class="dugme-satir">
+        <button type="button" class="kucuk-dugme ikincil" id="d-sifre-ac">🔑 Yeni şifre ver</button>
+        <button type="button" class="kucuk-dugme tehlike" id="d-sifre-sil">Şifreyi kaldır</button>
+      </div>
+      <form id="d-sifre" class="form gizli">
+        <label>Yeni şifre <input id="d-s-yeni" autocomplete="off" placeholder="boş bırakırsan otomatik üretilir"></label>
+        <p class="soluk kucuk">Şifre yalnız şimdi bir kez gösterilir; öğrenciye ilet. Öğrencinin açık oturumları kapanır.</p>
+        <p class="mesaj" id="d-s-mesaj"></p>
+        <p class="sifre-goster gizli" id="d-s-sonuc"></p>
+        <button type="submit" class="ana-dugme" id="d-s-kaydet">Şifreyi ver</button>
+        <button type="button" class="cikis" id="d-s-vazgec">Kapat</button>
+      </form>
       <form id="d-duzenle" class="form gizli">
         <label>Ad Soyad <input id="d-f-ad" autocomplete="off"></label>
         <label>Okul numarası <input id="d-f-no" inputmode="numeric" autocomplete="off"></label>

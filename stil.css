@@ -201,3 +201,12 @@ body.menulu .ekran { padding-bottom: 96px; }
 .mini-grafik i { width: 7px; background: var(--mor); border-radius: 3px; }
 .mini-grafik i.iyi { background: var(--neon); }
 .mini-grafik i.zayif { background: var(--pembe); }
+
+/* Şifreyle giriş */
+.ayrac { margin: 6px 0 -4px; font-size: 13px; }
+.giris-formu { width: 100%; max-width: 320px; gap: 10px; }
+.kucuk-bag.duz { background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.ust-dugmeler { display: flex; gap: 8px; }
+.sifre-ipucu { border: 1px solid #7C5CFF88; }
+.sifre-ipucu .kucuk-dugme { align-self: flex-start; }
+.sifre-goster { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; letter-spacing: 2px; color: var(--neon); }

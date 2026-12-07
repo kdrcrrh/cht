@@ -1,7 +1,11 @@
 // CERRAH HOCA TAKİPTE – UYGULAMA
 // Akış: Google ile giriş → token arka uca "ben" diye sorulur → rolüne göre ekran açılır.
 
-var token = sessionStorage.getItem('token') || '';
+// Google ile girişte kimlik bu sekmede tutulur; şifreyle girişte 30 günlük oturum cihazda kalır.
+var token = sessionStorage.getItem('token') || localStorage.getItem('oturum') || '';
+var benim = null;   // "ben" cevabı: { gmail, ad, rol, giris, sifreVar }
+
+function sifreOturumu() { return token.indexOf('cht.') === 0; }
 
 // Arka uca istek gönderir. Sonuç: { tamam: true/false, ... }
 // Not: Content-Type yazılmıyor (text/plain), böylece tarayıcı ek izin isteği yapmaz.
@@ -63,6 +67,8 @@ function kimimBen() {
     }
     mesaj('');
     var k = c.kullanici;
+    benim = k;
+    document.getElementById('sifre-ipucu').classList.toggle('gizli', !!k.sifreVar || k.rol !== 'ogrenci');
     if (k.rol === 'ogretmen') {
       document.getElementById('ogretmen-ad').textContent = k.ad;
       ekranaGit('ekran-ogretmen');
@@ -84,7 +90,9 @@ function kimimBen() {
 
 function cikis() {
   token = '';
+  benim = null;
   sessionStorage.removeItem('token');
+  localStorage.removeItem('oturum');
   if (window.google) google.accounts.id.disableAutoSelect();
   ekranGoster('ekran-giris');
 }
@@ -387,6 +395,11 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
   if (!veri.anahtarFoto) return formMesaj('Cevap anahtarı fotoğrafını ekleyin.');
   if (!veri.onay) return formMesaj('Kaydetmek için fotoğrafların sorumluluğunu kabul eden kutuyu işaretle.');
 
+  if (!tokenTaze() && sifreOturumu()) {
+    cikis();
+    mesaj('Oturum süren doldu. Tekrar giriş yap.');
+    return;
+  }
   if (!tokenTaze()) {
     formMesaj('Girişin yenilenmesi gerekiyor…');
     google.accounts.id.prompt();
@@ -604,7 +617,7 @@ function paneliYukle() {
     yaz('p-soru', p.bugunSoru);
     bekleyenleriCiz(p.bekleyenler || []);
     if (!p.ogrenciler.length) {
-      kutu.innerHTML = '<p class="soluk">Listede öğrenci yok. E-Tablo › Öğrenciler sayfasına ekleyin.</p>';
+      kutu.innerHTML = '<p class="soluk">Listede öğrenci yok. Yukarıdaki + Öğrenci ekle ile ekleyebilirsin.</p>';
       return;
     }
     kutu.innerHTML = '';
@@ -701,10 +714,13 @@ function yonetimiDoldur(d) {
   var durum = document.getElementById('d-durum');
   durum.className = 'etiket ' + (d.aktif ? 'teslim' : 'gecti');
   durum.textContent = d.aktif ? 'Açık' : 'Kapalı';
+  yaz('d-sifre-durum', d.sifre ? 'Şifre: var (' + d.sifre.tarih + ')' : 'Şifre: yok (yalnız Google ile girer)');
+  document.getElementById('d-sifre-sil').classList.toggle('gizli', !d.sifre);
   document.getElementById('d-yonet').classList.remove('gizli');
 }
 
 function yonetimiKapat() {
+  document.getElementById('d-sifre').classList.add('gizli');
   document.getElementById('d-duzenle').classList.add('gizli');
   document.getElementById('d-sil').classList.add('gizli');
   yaz('d-f-mesaj', '');
@@ -1030,4 +1046,167 @@ document.getElementById('kd-sil-evet').addEventListener('click', function () {
     kaynakYonetimiKapat();
     ekranaGit('ekran-kaynaklar');
   }).catch(function () { dugme.disabled = false; yaz('kd-sil-mesaj', 'Bağlantı kurulamadı.'); });
+});
+
+
+// ─────────── ŞİFREYLE GİRİŞ ───────────
+
+document.getElementById('sifre-formu').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var gmail = document.getElementById('s-gmail').value.trim();
+  var sifre = document.getElementById('s-sifre').value;
+  if (!gmail || !sifre) { mesaj('Gmail adresini ve şifreni yaz.'); return; }
+  var dugme = document.getElementById('s-gonder');
+  dugme.disabled = true;
+  mesaj('Kontrol ediliyor…');
+  arkaUc('sifreGiris', { gmail: gmail, sifre: sifre }).then(function (c) {
+    if (!c.tamam) { mesaj(c.hata); return; }
+    token = c.token;
+    localStorage.setItem('oturum', token);
+    sessionStorage.removeItem('token');
+    document.getElementById('s-sifre').value = '';
+    kimimBen();
+  }).catch(function () {
+    mesaj('Bağlantı kurulamadı. İnterneti kontrol edip tekrar dene.');
+  }).then(function () { dugme.disabled = false; });
+});
+
+document.getElementById('s-unuttum').addEventListener('click', function () {
+  mesaj('Yukarıdaki "Google ile oturum açın" düğmesiyle gir, sonra 🔑 düğmesinden yeni şifre belirle.');
+});
+
+
+// ─────────── ŞİFRE BELİRLE / DEĞİŞTİR ───────────
+
+var sifreGeri = 'ekran-ogrenci';
+
+document.querySelectorAll('[data-sifre]').forEach(function (d) {
+  d.addEventListener('click', function () {
+    if (!benim) return;
+    sifreGeri = benim.rol === 'ogretmen' ? 'ekran-ogretmen' : 'ekran-ogrenci';
+    var eskiLazim = benim.giris === 'sifre';
+    document.getElementById('sf-eski-kutu').classList.toggle('gizli', !eskiLazim);
+    yaz('sf-baslik', benim.sifreVar ? 'Şifreni değiştir' : 'Şifre belirle');
+    yaz('sf-gmail', benim.gmail);
+    document.getElementById('sf-kullanici').value = benim.gmail;
+    document.getElementById('sifre-belirle').reset();
+    document.getElementById('sf-kullanici').value = benim.gmail;
+    yaz('sf-mesaj', '');
+    ekranGoster('ekran-sifre');
+  });
+});
+document.getElementById('sf-geri').addEventListener('click', function () { ekranaGit(sifreGeri); });
+
+document.getElementById('sifre-belirle').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var yeni = document.getElementById('sf-yeni').value;
+  var yeni2 = document.getElementById('sf-yeni2').value;
+  var eski = document.getElementById('sf-eski').value;
+  if (yeni.length < 8) { yaz('sf-mesaj', 'Şifre en az 8 karakter olmalı.'); return; }
+  if (!/\d/.test(yeni) || !/\D/.test(yeni)) { yaz('sf-mesaj', 'Şifrede en az bir harf ve bir rakam olsun.'); return; }
+  if (yeni !== yeni2) { yaz('sf-mesaj', 'İki şifre aynı değil.'); return; }
+  if (benim.giris === 'sifre' && !eski) { yaz('sf-mesaj', 'Mevcut şifreni yaz.'); return; }
+  var dugme = document.getElementById('sf-kaydet');
+  dugme.disabled = true;
+  yaz('sf-mesaj', 'Kaydediliyor…');
+  arkaUc('sifreBelirle', { yeni: yeni, eski: eski }).then(function (c) {
+    if (!c.tamam) { yaz('sf-mesaj', c.hata); return; }
+    if (sifreOturumu()) { token = c.token; localStorage.setItem('oturum', token); }
+    benim.sifreVar = true;
+    document.getElementById('sifre-ipucu').classList.add('gizli');
+    document.getElementById('sifre-belirle').reset();
+    yaz('sf-baslik', 'Şifreni değiştir');
+    yaz('sf-mesaj', '✓ Şifren kaydedildi. Artık ' + benim.gmail + ' ve bu şifreyle girebilirsin.');
+  }).catch(function () {
+    yaz('sf-mesaj', 'Bağlantı kurulamadı.');
+  }).then(function () { dugme.disabled = false; });
+});
+
+
+// ─────────── ÖĞRETMEN: ŞİFRE VER / KALDIR, ÖĞRENCİ EKLE ───────────
+
+document.getElementById('d-sifre-ac').addEventListener('click', function () {
+  if (!acikOgrenci) return;
+  yonetimiKapat();
+  document.getElementById('d-s-yeni').value = '';
+  yaz('d-s-mesaj', '');
+  document.getElementById('d-s-sonuc').classList.add('gizli');
+  document.getElementById('d-sifre').classList.remove('gizli');
+});
+document.getElementById('d-s-vazgec').addEventListener('click', yonetimiKapat);
+
+document.getElementById('d-sifre').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var sifre = document.getElementById('d-s-yeni').value.trim();
+  if (sifre && (sifre.length < 8 || !/\d/.test(sifre) || !/\D/.test(sifre))) {
+    yaz('d-s-mesaj', 'Şifre en az 8 karakter olmalı, harf ve rakam içermeli. Boş bırakırsan otomatik üretilir.');
+    return;
+  }
+  var dugme = document.getElementById('d-s-kaydet');
+  dugme.disabled = true;
+  yaz('d-s-mesaj', 'Kaydediliyor…');
+  arkaUc('ogretmenSifreVer', { gmail: acikOgrenci.gmail, sifre: sifre }).then(function (c) {
+    if (!c.tamam) { yaz('d-s-mesaj', c.hata); return; }
+    yaz('d-s-mesaj', 'Öğrenciye ilet: ' + acikOgrenci.gmail + ' ve şu şifre');
+    var sonuc = document.getElementById('d-s-sonuc');
+    sonuc.textContent = c.sonuc.sifre;
+    sonuc.classList.remove('gizli');
+    document.getElementById('d-s-yeni').value = '';
+    acikOgrenci.sifre = { tarih: c.sonuc.tarih };
+    yaz('d-sifre-durum', 'Şifre: var (' + c.sonuc.tarih + ')');
+    document.getElementById('d-sifre-sil').classList.remove('gizli');
+  }).catch(function () { yaz('d-s-mesaj', 'Bağlantı kurulamadı.'); })
+    .then(function () { dugme.disabled = false; });
+});
+
+// İki adım: ilk basışta sorar, ikincide kaldırır.
+document.getElementById('d-sifre-sil').addEventListener('click', function () {
+  var d = this;
+  if (!d.dataset.emin) {
+    d.dataset.emin = '1';
+    d.textContent = 'Emin misin? Tekrar bas';
+    setTimeout(function () { delete d.dataset.emin; d.textContent = 'Şifreyi kaldır'; }, 4000);
+    return;
+  }
+  delete d.dataset.emin;
+  d.disabled = true;
+  arkaUc('ogretmenSifreSil', { gmail: acikOgrenci.gmail }).then(function (c) {
+    d.disabled = false;
+    d.textContent = 'Şifreyi kaldır';
+    if (!c.tamam) { yaz('d-sifre-durum', c.hata); return; }
+    acikOgrenci.sifre = null;
+    yaz('d-sifre-durum', 'Şifre kaldırıldı (yalnız Google ile girer)');
+    d.classList.add('gizli');
+  }).catch(function () { d.disabled = false; d.textContent = 'Şifreyi kaldır'; });
+});
+
+document.getElementById('p-ekle-ac').addEventListener('click', function () {
+  document.getElementById('p-ekle').reset();
+  yaz('p-e-mesaj', '');
+  document.getElementById('p-ekle').classList.remove('gizli');
+});
+document.getElementById('p-e-vazgec').addEventListener('click', function () {
+  document.getElementById('p-ekle').classList.add('gizli');
+});
+document.getElementById('p-ekle').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var veri = {
+    ad: document.getElementById('p-e-ad').value.trim(),
+    gmail: document.getElementById('p-e-gmail').value.trim().toLowerCase(),
+    no: document.getElementById('p-e-no').value.trim(),
+    sinif: document.getElementById('p-e-sinif').value.trim().toLocaleUpperCase('tr')
+  };
+  if (veri.ad.length < 3) return yaz('p-e-mesaj', 'Ad soyad yazın.');
+  if (!veri.gmail) return yaz('p-e-mesaj', 'Gmail adresini yazın.');
+  if (veri.no && !/^\d{1,6}$/.test(veri.no)) return yaz('p-e-mesaj', 'Okul numarası yalnız rakam olmalı.');
+  if (veri.sinif && !/^\d{1,2}\/[A-ZÇĞİÖŞÜ]$/.test(veri.sinif)) return yaz('p-e-mesaj', 'Sınıfı 9/A biçiminde yazın.');
+  var dugme = document.getElementById('p-e-kaydet');
+  dugme.disabled = true;
+  yaz('p-e-mesaj', 'Ekleniyor…');
+  arkaUc('ogrenciEkle', veri).then(function (c) {
+    if (!c.tamam) { yaz('p-e-mesaj', c.hata); return; }
+    document.getElementById('p-ekle').classList.add('gizli');
+    paneliYukle();
+  }).catch(function () { yaz('p-e-mesaj', 'Bağlantı kurulamadı.'); })
+    .then(function () { dugme.disabled = false; });
 });
