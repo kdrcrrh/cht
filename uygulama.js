@@ -66,6 +66,9 @@ function kimimBen() {
     if (k.rol === 'ogretmen') {
       document.getElementById('ogretmen-ad').textContent = k.ad;
       ekranaGit('ekran-ogretmen');
+    } else if (k.rol === 'kayitsiz') {
+      yaz('k-gmail', k.gmail);
+      ekranGoster('ekran-kayit');
     } else {
       document.getElementById('ogrenci-ad').textContent = k.ad;
       ekranaGit('ekran-ogrenci');
@@ -94,11 +97,41 @@ document.querySelectorAll('[data-git]').forEach(function (d) {
 // Ekranı açar ve o ekranın güncel verisini yükler.
 function ekranaGit(id) {
   ekranGoster(id);
-  if (id === 'ekran-ogrenci') { bugunuYukle(); odevleriYukle(); }
+  if (id === 'ekran-ogrenci') { bugunuYukle(); odevleriYukle(); kaynaklariYukle(); }
   if (id === 'ekran-odevlerim') odevleriYukle();
   if (id === 'ekran-gecmis') gecmisiYukle();
   if (id === 'ekran-ogretmen') { paneliYukle(); ogretmenOdevleriYukle(); }
 }
+
+
+// ─────────── KAYIT OL ───────────
+
+document.getElementById('kayit-formu').addEventListener('submit', function (olay) {
+  olay.preventDefault();
+  var veri = {
+    no: document.getElementById('k-no').value.trim(),
+    ad: document.getElementById('k-ad').value.trim(),
+    onay: document.getElementById('k-onay').checked
+  };
+  if (!/^\d{1,6}$/.test(veri.no)) return yaz('k-mesaj', 'Okul numaranı yalnız rakamla yaz.');
+  if (veri.ad.length < 3) return yaz('k-mesaj', 'Adını ve soyadını yaz.');
+  if (!veri.onay) return yaz('k-mesaj', 'Devam etmek için kutuyu işaretleyip koşulları kabul et.');
+
+  var dugme = document.getElementById('k-gonder');
+  dugme.disabled = true;
+  dugme.textContent = 'Kontrol ediliyor…';
+  yaz('k-mesaj', '');
+  arkaUc('kayitOl', veri).then(function (c) {
+    if (!c.tamam) { yaz('k-mesaj', c.hata); return; }
+    document.getElementById('kayit-formu').reset();
+    kimimBen();   // artık öğrenci olarak ana sayfaya girer
+  }).catch(function () {
+    yaz('k-mesaj', 'Bağlantı kurulamadı. İnterneti kontrol edip tekrar dene.');
+  }).then(function () {
+    dugme.disabled = false;
+    dugme.textContent = 'Kaydı tamamla';
+  });
+});
 
 
 // ─────────── ÖĞRENCİ ANA SAYFA ───────────
@@ -132,9 +165,9 @@ function formuAc(odev) {
   document.getElementById('soru-formu').reset();
   var serit = document.getElementById('f-odev');
   serit.classList.toggle('gizli', !odev);
+  kaynakSeciminiCiz(odev ? odev.kaynak : '');
   if (odev) {
     serit.textContent = 'Ödev teslimi: ' + odev.kaynak + ' · s. ' + odev.sayfalar;
-    document.getElementById('f-kaynak').value = odev.kaynak;
     document.getElementById('f-ders').value = 'Ödev s. ' + odev.sayfalar;
   }
   fotolar = { test: '', anahtar: '' };
@@ -143,6 +176,117 @@ function formuAc(odev) {
   formMesaj('');
   ekranGoster('ekran-soru');
 }
+
+// ─────────── KAYNAK KİTAP HAFIZASI ───────────
+// Öğrencinin daha önce girdiği kaynaklar açılır listede gelir. Yeni yazılan ad listedekine
+// çok benziyorsa (büyük/küçük harf, Türkçe harf, 1-2 harf hata) kabul edilmez, listeden seçilir.
+// Aynı kurallar arka uçta da var (Kod.gs: kaynakAdi).
+
+var kaynakListesi = { benim: [], genel: [] };
+var YENI = '__yeni';
+
+function kaynaklariYukle() {
+  return arkaUc('kaynaklarim').then(function (c) {
+    if (c.tamam) kaynakListesi = c.kaynaklar;
+  }).catch(function () {});
+}
+
+function kaynakAnahtari(s) {
+  var t = String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+  var cevir = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
+  return t.replace(/[çğıöşüâîû]/g, function (h) { return cevir[h]; }).replace(/[^a-z0-9]/g, '');
+}
+
+function duzenlemeFarki(a, b) {
+  var onceki = [], i, j;
+  for (j = 0; j <= b.length; j++) onceki[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    var simdiki = [i];
+    for (j = 1; j <= b.length; j++) {
+      simdiki[j] = Math.min(onceki[j] + 1, simdiki[j - 1] + 1, onceki[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    onceki = simdiki;
+  }
+  return onceki[b.length];
+}
+
+function benzerKaynak(yazilan, liste) {
+  var a = kaynakAnahtari(yazilan), enIyi = null, enAz = 99;
+  liste.forEach(function (ad) {
+    var b = kaynakAnahtari(ad);
+    var uzun = Math.max(a.length, b.length);
+    var esik = uzun >= 8 ? 2 : (uzun >= 4 ? 1 : 0);
+    var f = a === b ? 0 : duzenlemeFarki(a, b);
+    if (f <= esik && f < enAz) { enAz = f; enIyi = ad; }
+  });
+  return enIyi;
+}
+
+var KISALTMALAR = ['tyt', 'ayt', 'yks', 'lgs', 'kpss', 'ydt', 'msü', 'meb', 'ösym', 'tm', 'mf', 'ea'];
+function kaynakDuzelt(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim().split(' ').map(function (k, sira) {
+    var kucuk = k.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+    if (sira > 0 && ['ve', 'ile', 'de', 'da', 'için', 'veya'].indexOf(kucuk) !== -1) return kucuk;
+    if (/\d/.test(k) || KISALTMALAR.indexOf(kucuk) !== -1) return kucuk.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+    var ilk = kucuk.charAt(0);
+    ilk = ilk === 'i' ? 'İ' : (ilk === 'ı' ? 'I' : ilk.toUpperCase());
+    return ilk + kucuk.slice(1);
+  }).join(' ');
+}
+
+// Açılır listeyi doldurur. secilecek: listede varsa seçilir, yoksa "yeni" kutusuna yazılır.
+function kaynakSeciminiCiz(secilecek) {
+  var sec = document.getElementById('f-kaynak-sec');
+  var liste = kaynakListesi.benim;
+  sec.innerHTML = '<option value="">Kaynak seç…</option>' +
+    liste.map(function (ad) { return '<option>' + guvenli(ad) + '</option>'; }).join('') +
+    '<option value="' + YENI + '">＋ Yeni kaynak ekle</option>';
+  document.getElementById('f-kaynak').value = '';
+  document.getElementById('f-kaynak-sec-kutu').classList.toggle('gizli', !liste.length);
+  var var_olan = secilecek ? benzerKaynak(secilecek, liste) : null;
+  if (var_olan) sec.value = var_olan;
+  else if (secilecek || !liste.length) { sec.value = YENI; document.getElementById('f-kaynak').value = secilecek || ''; }
+  else sec.value = '';
+  kaynakKutusunuGuncelle();
+}
+
+function kaynakKutusunuGuncelle() {
+  var yeni = document.getElementById('f-kaynak-sec').value === YENI;
+  document.getElementById('f-kaynak-yeni-kutu').classList.toggle('gizli', !yeni);
+  kaynakKontrol();
+}
+
+// Yeni yazılan adı kontrol eder. { ad, engel } döner ve altına not yazar.
+function kaynakKontrol() {
+  var not = document.getElementById('f-kaynak-not');
+  var sec = document.getElementById('f-kaynak-sec');
+  not.classList.add('gizli');
+  if (sec.value !== YENI) return { ad: sec.value, engel: false };
+
+  var yazilan = document.getElementById('f-kaynak').value.trim();
+  if (!yazilan) return { ad: '', engel: false };
+  var listede = benzerKaynak(yazilan, kaynakListesi.benim);
+  if (listede) {
+    not.innerHTML = '“' + guvenli(listede) + '” zaten listende. Aynı kaynağı yeniden yazamazsın, listeden seç. ' +
+      '<button type="button" class="kucuk-dugme" id="f-kaynak-sec-dugme">Onu seç</button>';
+    not.classList.remove('gizli');
+    document.getElementById('f-kaynak-sec-dugme').addEventListener('click', function () {
+      sec.value = listede;
+      kaynakKutusunuGuncelle();
+    });
+    return { ad: listede, engel: true };
+  }
+  var ad = benzerKaynak(yazilan, kaynakListesi.genel) || kaynakDuzelt(yazilan);
+  if (ad !== yazilan) {
+    not.textContent = 'Şöyle kaydedilecek: ' + ad;
+    not.classList.remove('gizli');
+  }
+  return { ad: ad, engel: false };
+}
+
+document.getElementById('f-kaynak-sec').addEventListener('change', kaynakKutusunuGuncelle);
+document.getElementById('f-kaynak').addEventListener('input', kaynakKontrol);
+
 
 // Harf kutularında yalnız A–E kalsın, büyük harfe çevrilsin.
 // Cevaplarda boş soru için 0, nokta (.) ya da tire (-) yazılabilir; hepsi "-" olarak görünür.
@@ -215,21 +359,25 @@ function kucult(dosya) {
 // Kaydet: önce telefonda kontrol, sonra arka uca gönder.
 document.getElementById('soru-formu').addEventListener('submit', function (olay) {
   olay.preventDefault();
+  var kaynak = kaynakKontrol();
+  if (kaynak.engel) return formMesaj('Bu kaynak listende var; listeden seç.');
   var veri = {
-    kaynak: document.getElementById('f-kaynak').value.trim(),
+    kaynak: kaynak.ad,
     ders: document.getElementById('f-ders').value.trim(),
     cevaplar: kCevap.value,
     anahtar: kAnahtar.value,
     testFoto: fotolar.test,
     anahtarFoto: fotolar.anahtar,
-    odevNo: formOdevi ? formOdevi.no : ''
+    odevNo: formOdevi ? formOdevi.no : '',
+    onay: document.getElementById('f-onay').checked
   };
-  if (!veri.kaynak) return formMesaj('Kaynak kitabı yazın.');
+  if (!veri.kaynak) return formMesaj('Kaynak kitabı seç ya da yeni kaynak ekle.');
   if (!veri.ders) return formMesaj('Ders/konu yazın.');
   if (!veri.cevaplar || !veri.anahtar) return formMesaj('Cevaplarınızı ve cevap anahtarını yazın.');
   if (veri.cevaplar.length !== veri.anahtar.length) return formMesaj('Cevaplarınız ile anahtar aynı sayıda olmalı.');
   if (!veri.testFoto) return formMesaj('Test fotoğrafını ekleyin.');
   if (!veri.anahtarFoto) return formMesaj('Cevap anahtarı fotoğrafını ekleyin.');
+  if (!veri.onay) return formMesaj('Kaydetmek için fotoğrafların sorumluluğunu kabul eden kutuyu işaretle.');
 
   if (!tokenTaze()) {
     formMesaj('Girişin yenilenmesi gerekiyor…');
@@ -245,6 +393,7 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
   arkaUc('kayitEkle', veri).then(function (c) {
     if (!c.tamam) { formMesaj(c.hata); return; }
     sonucuGoster(c.sonuc);
+    kaynaklariYukle();   // yeni kaynak eklendiyse listeye girsin
   }).catch(function () {
     formMesaj('Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.');
   }).then(function () {
@@ -453,11 +602,14 @@ function paneliYukle() {
     p.ogrenciler.forEach(function (s) {
       var satir = document.createElement('button');
       satir.className = 'kart ogrenci-satir';
+      if (s.kapali) satir.className += ' kapali';
       var alt = [];
-      alt.push(s.bugunKayit ? 'Bugün ' + s.bugunSoru + ' soru' : 'Bugün kayıt yok');
-      if (s.geciken) alt.push(s.geciken + ' ödev gecikti');
+      if (s.sinif) alt.push(s.sinif);
+      if (s.kapali) alt.push('Kapalı');
+      else alt.push(s.bugunKayit ? 'Bugün ' + s.bugunSoru + ' soru' : 'Bugün kayıt yok');
+      if (s.geciken && !s.kapali) alt.push(s.geciken + ' ödev gecikti');
       satir.innerHTML =
-        '<span class="nokta' + (s.uyari ? ' uyari' : '') + '"></span>' +
+        '<span class="nokta' + (s.kapali ? ' kapali' : s.uyari ? ' uyari' : '') + '"></span>' +
         '<span class="og-ad"><b>' + guvenli(s.ad) + '</b><small class="' + (s.uyari ? 'eksik' : 'soluk') + '">' + alt.join(' · ') + '</small></span>' +
         '<span class="og-sag"><b class="neon">' + (s.haftaYuzde === null ? '–' : '%' + s.haftaYuzde) + '</b><small class="soluk">7 gün · ' + s.haftaSoru + ' soru</small></span>';
       satir.addEventListener('click', function () { detayiAc(s.gmail, s.ad); });
@@ -477,11 +629,92 @@ function detayiAc(gmail, ad) {
   kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
   ekranGoster('ekran-detay');
   window.scrollTo(0, 0);
+  yonetimiKapat();
+  document.getElementById('d-yonet').classList.add('gizli');
   arkaUc('ogrenciDetay', { gmail: gmail }).then(function (c) {
     if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    yonetimiDoldur(c.detay);
     detayiCiz(c.detay, kutu);
   });
 }
+
+// ─────────── ÖĞRETMEN: ÖĞRENCİ DÜZENLE / SİL ───────────
+
+var acikOgrenci = null;
+
+function yonetimiDoldur(d) {
+  acikOgrenci = d;
+  yaz('d-ad', d.ad);
+  var bilgi = [d.sinif || 'Sınıf yok', d.no ? 'No ' + d.no : 'No yok', d.gmail];
+  yaz('d-bilgi', bilgi.join(' · '));
+  var durum = document.getElementById('d-durum');
+  durum.className = 'etiket ' + (d.aktif ? 'teslim' : 'gecti');
+  durum.textContent = d.aktif ? 'Açık' : 'Kapalı';
+  document.getElementById('d-yonet').classList.remove('gizli');
+}
+
+function yonetimiKapat() {
+  document.getElementById('d-duzenle').classList.add('gizli');
+  document.getElementById('d-sil').classList.add('gizli');
+  yaz('d-f-mesaj', '');
+  yaz('d-sil-mesaj', '');
+}
+
+document.getElementById('d-duzenle-ac').addEventListener('click', function () {
+  if (!acikOgrenci) return;
+  yonetimiKapat();
+  document.getElementById('d-f-ad').value = acikOgrenci.ad;
+  document.getElementById('d-f-no').value = acikOgrenci.no || '';
+  document.getElementById('d-f-sinif').value = acikOgrenci.sinif || '';
+  document.getElementById('d-f-aktif').checked = !!acikOgrenci.aktif;
+  document.getElementById('d-duzenle').classList.remove('gizli');
+});
+document.getElementById('d-f-vazgec').addEventListener('click', yonetimiKapat);
+
+document.getElementById('d-duzenle').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var veri = {
+    gmail: acikOgrenci.gmail,
+    ad: document.getElementById('d-f-ad').value.trim(),
+    no: document.getElementById('d-f-no').value.trim(),
+    sinif: document.getElementById('d-f-sinif').value.trim().toLocaleUpperCase('tr'),
+    aktif: document.getElementById('d-f-aktif').checked
+  };
+  if (veri.ad.length < 3) { yaz('d-f-mesaj', 'Ad soyad yazın.'); return; }
+  if (veri.no && !/^\d{1,6}$/.test(veri.no)) { yaz('d-f-mesaj', 'Okul numarası yalnız rakam olmalı.'); return; }
+  if (veri.sinif && !/^\d{1,2}\/[A-ZÇĞİÖŞÜ]$/.test(veri.sinif)) { yaz('d-f-mesaj', 'Sınıfı 9/A biçiminde yazın.'); return; }
+  var dugme = document.getElementById('d-f-kaydet');
+  dugme.disabled = true;
+  yaz('d-f-mesaj', 'Kaydediliyor…');
+  arkaUc('ogrenciGuncelle', veri).then(function (c) {
+    dugme.disabled = false;
+    if (!c.tamam) { yaz('d-f-mesaj', c.hata); return; }
+    acikOgrenci.ad = c.ogrenci.ad; acikOgrenci.no = c.ogrenci.no;
+    acikOgrenci.sinif = c.ogrenci.sinif; acikOgrenci.aktif = c.ogrenci.aktif;
+    yonetimiKapat();
+    yonetimiDoldur(acikOgrenci);
+  }).catch(function () { dugme.disabled = false; yaz('d-f-mesaj', 'Bağlantı kurulamadı.'); });
+});
+
+document.getElementById('d-sil-ac').addEventListener('click', function () {
+  if (!acikOgrenci) return;
+  yonetimiKapat();
+  document.getElementById('d-sil').classList.remove('gizli');
+});
+document.getElementById('d-sil-vazgec').addEventListener('click', yonetimiKapat);
+
+document.getElementById('d-sil-evet').addEventListener('click', function () {
+  var dugme = this;
+  dugme.disabled = true;
+  yaz('d-sil-mesaj', 'Siliniyor…');
+  arkaUc('ogrenciSil', { gmail: acikOgrenci.gmail, onay: 'SİL' }).then(function (c) {
+    dugme.disabled = false;
+    if (!c.tamam) { yaz('d-sil-mesaj', c.hata); return; }
+    acikOgrenci = null;
+    yonetimiKapat();
+    ekranaGit('ekran-ogretmen');
+  }).catch(function () { dugme.disabled = false; yaz('d-sil-mesaj', 'Bağlantı kurulamadı.'); });
+});
 
 // Öğrencinin kendi geçmişi: öğretmenin gördüğü detayın aynısı.
 function gecmisiYukle() {

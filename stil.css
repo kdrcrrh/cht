@@ -153,3 +153,31 @@ body.menulu .ekran { padding-bottom: 96px; }
 .alt-menu button span { font-size: 20px; filter: grayscale(1); opacity: .7; }
 .alt-menu button.secili { color: var(--neon); background: #c6f43214; }
 .alt-menu button.secili span { filter: none; opacity: 1; }
+
+/* Onay (sorumluluk) kutusu */
+.form label.onay-kutu {
+  flex-direction: row; align-items: flex-start; gap: 12px; font-weight: 400;
+  font-size: 14px; line-height: 1.45; color: var(--soluk);
+  background: #ffffff0d; border: 1px solid #ffffff1f; border-radius: 14px; padding: 12px 14px;
+}
+.form label.onay-kutu input {
+  flex: none; width: 22px; height: 22px; margin: 1px 0 0; padding: 0; accent-color: var(--neon);
+}
+.form label.onay-kutu b { color: var(--metin); }
+
+/* Kaynak kitap açılır listesi */
+.form select {
+  background: var(--kart); border: 2px solid transparent; border-radius: 14px;
+  color: var(--metin); padding: 14px; font-size: 16px; outline: none; font-weight: 400;
+  color-scheme: dark; width: 100%;
+}
+.form select:focus { border-color: var(--mor); }
+#f-kaynak-not { margin-top: -8px; }
+#f-kaynak-not .kucuk-dugme { margin-left: 6px; padding: 4px 10px; }
+
+/* Öğretmen: öğrenci düzenle / sil */
+.dugme-satir { display: flex; gap: 10px; flex-wrap: wrap; }
+.kucuk-dugme.tehlike, .ana-dugme.tehlike { background: #FF7A9A33; color: var(--pembe); }
+.sil-kutu { display: flex; flex-direction: column; gap: 10px; border: 1px solid #FF7A9A66; border-radius: 16px; padding: 14px; }
+.kart.ogrenci-satir.kapali { opacity: .5; }
+.nokta.kapali { background: var(--soluk); box-shadow: none; }

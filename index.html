@@ -26,6 +26,31 @@
     <a class="kucuk-bag" href="gizlilik.html">Gizlilik</a>
   </main>
 
+  <!-- 1b) KAYIT OL (Gmail henüz listede yoksa) -->
+  <main id="ekran-kayit" class="ekran gizli">
+    <header class="ust">
+      <h2>Kayıt ol</h2>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <p class="soluk">Giriş yaptığın Gmail: <b id="k-gmail">—</b></p>
+    <p class="soluk kucuk">Okul numaranı ve adını okul listesindeki gibi yaz. Bilgilerin listeyle uyuşursa adın listeden otomatik alınır.</p>
+    <form id="kayit-formu" class="form" novalidate>
+      <label>Okul numaran
+        <input id="k-no" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ör. 125">
+      </label>
+      <label>Adın ve soyadın
+        <input id="k-ad" autocomplete="name" maxlength="80" placeholder="ör. Zeynep Bulut">
+      </label>
+      <label class="onay-kutu">
+        <input type="checkbox" id="k-onay">
+        <span>Adımın, okul numaramın, sınıfımın ve Gmail adresimin; girdiğim kayıtların ve yüklediğim fotoğrafların öğretmenim tarafından ders takibi için saklanmasını kabul ediyorum. Yalnızca kendi çözdüğüm test ve cevap anahtarı fotoğraflarını yükleyeceğim; <b>yüklediğim her içeriğin sorumluluğu bana aittir</b>. Başkası adına kayıt olmayacağım.</span>
+      </label>
+      <p id="k-mesaj" class="mesaj"></p>
+      <button type="submit" class="ana-dugme" id="k-gonder">Kaydı tamamla</button>
+    </form>
+    <a class="kucuk-bag" href="gizlilik.html">Gizlilik</a>
+  </main>
+
   <!-- 2) ÖĞRENCİ ANA SAYFA (iskelet) -->
   <main id="ekran-ogrenci" class="ekran gizli">
     <header class="ust">
@@ -80,9 +105,13 @@
     </header>
     <form id="soru-formu" class="form" novalidate>
       <p id="f-odev" class="odev-serit gizli"></p>
-      <label>Kaynak kitap
+      <label id="f-kaynak-sec-kutu">Kaynak kitap
+        <select id="f-kaynak-sec"></select>
+      </label>
+      <label id="f-kaynak-yeni-kutu">Yeni kaynağın adı
         <input id="f-kaynak" maxlength="100" placeholder="ör. 3D TYT Matematik" autocomplete="off">
       </label>
+      <p id="f-kaynak-not" class="soluk kucuk gizli"></p>
       <label>Ders / konu
         <input id="f-ders" maxlength="100" placeholder="ör. Matematik – Problemler" autocomplete="off">
       </label>
@@ -106,6 +135,11 @@
           <span>📷 Anahtar fotoğrafı</span>
         </label>
       </div>
+
+      <label class="onay-kutu">
+        <input type="checkbox" id="f-onay">
+        <span>Bu fotoğrafları ben çektim. Yalnızca çözdüğüm testi ve cevap anahtarını gösteriyorlar; uygunsuz, başkasına ait ya da ilgisiz bir içerik yok. Yüklediğim içeriğin <b>tüm sorumluluğu bana aittir</b>.</span>
+      </label>
 
       <p id="f-mesaj" class="mesaj"></p>
       <button type="submit" class="ana-dugme" id="f-kaydet">Kaydet ve kontrol et</button>
@@ -189,6 +223,29 @@
       <h2 id="d-ad">—</h2>
       <span></span>
     </header>
+    <section id="d-yonet" class="kart gizli">
+      <div class="odev-ust"><span id="d-bilgi" class="soluk"></span><span id="d-durum"></span></div>
+      <div class="dugme-satir">
+        <button type="button" class="kucuk-dugme ikincil" id="d-duzenle-ac">✏️ Düzenle</button>
+        <button type="button" class="kucuk-dugme tehlike" id="d-sil-ac">🗑️ Sil</button>
+      </div>
+      <form id="d-duzenle" class="form gizli">
+        <label>Ad Soyad <input id="d-f-ad" autocomplete="off"></label>
+        <label>Okul numarası <input id="d-f-no" inputmode="numeric" autocomplete="off"></label>
+        <label>Sınıf (ör. 9/A) <input id="d-f-sinif" autocomplete="off"></label>
+        <label class="satir"><input type="checkbox" id="d-f-aktif"> Hesap açık (giriş yapabilir)</label>
+        <p class="mesaj" id="d-f-mesaj"></p>
+        <button type="submit" class="ana-dugme" id="d-f-kaydet">Kaydet</button>
+        <button type="button" class="cikis" id="d-f-vazgec">Vazgeç</button>
+      </form>
+      <div id="d-sil" class="gizli sil-kutu">
+        <p><b>Bu öğrenci silinsin mi?</b></p>
+        <p class="kucuk">Tablodaki öğrenci satırı ve tüm soru kayıtları silinir. Drive'daki fotoğraf klasörü <b>Çöp Kutusu</b>'na taşınır; 30 gün içinde oradan geri alınabilir, sonra kalıcı olarak silinir.</p>
+        <p class="mesaj" id="d-sil-mesaj"></p>
+        <button type="button" class="ana-dugme tehlike" id="d-sil-evet">Evet, sil</button>
+        <button type="button" class="cikis" id="d-sil-vazgec">Vazgeç</button>
+      </div>
+    </section>
     <div id="d-icerik" class="liste"><p class="soluk">Yükleniyor…</p></div>
   </main>
 
