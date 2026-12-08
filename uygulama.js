@@ -30,7 +30,7 @@ function ekranGoster(id) {
     d.classList.toggle('secili', d.dataset.git === id);
   });
 }
-var OGRENCI_MENU = ['ekran-ogrenci', 'ekran-odevlerim', 'ekran-denemeler', 'ekran-gecmis'];
+var OGRENCI_MENU = ['ekran-ogrenci', 'ekran-odevlerim', 'ekran-denemeler', 'ekran-kitaplar', 'ekran-gecmis'];
 
 function mesaj(metin) {
   document.getElementById('giris-mesaj').textContent = metin || '';
@@ -113,6 +113,7 @@ function ekranaGit(id) {
   if (id === 'ekran-odevlerim') odevleriYukle();
   if (id === 'ekran-gecmis') gecmisiYukle();
   if (id === 'ekran-denemeler') denemeleriYukle();
+  if (id === 'ekran-kitaplar') kitaplariYukle();
   if (id === 'ekran-rapor') raporSecenekleriYukle();
   if (id === 'ekran-ogretmen') { paneliYukle(); ogretmenOdevleriYukle(); }
   if (id === 'ekran-kaynaklar') kaynaklariListele();
@@ -849,6 +850,14 @@ function detayiCiz(d, kutu) {
     kutu.appendChild(dk);
   }
 
+  // 1c) Kitap okuma
+  if (d.kitaplar && (d.kitaplar.okuyor.length || d.kitaplar.biten.length || d.kitaplar.birakilan.length)) {
+    var kk = document.createElement('section');
+    kk.className = 'kart';
+    kk.innerHTML = kitapKartiHtml(d.kitaplar);
+    kutu.appendChild(kk);
+  }
+
   // 2) Ödevler
   if (d.odevler.length) {
     var od = document.createElement('section');
@@ -1489,6 +1498,245 @@ document.getElementById('deneme-formu').addEventListener('submit', function (e) 
 });
 
 
+// ─────────── KİTAPLIĞIM (öğrenci) ───────────
+
+function yildizlar(puan) {
+  var s = '';
+  for (var i = 1; i <= 5; i++) s += i <= puan ? '★' : '☆';
+  return s;
+}
+
+// İki kez basılınca çalışan düğme (yanlışlıkla silmeyi önler).
+function emin(dugme, yazi, is) {
+  dugme.addEventListener('click', function () {
+    if (!dugme.dataset.emin) {
+      dugme.dataset.emin = '1';
+      dugme.textContent = 'Emin misin? Tekrar bas';
+      setTimeout(function () { delete dugme.dataset.emin; dugme.textContent = yazi; }, 4000);
+      return;
+    }
+    is();
+  });
+}
+
+function kucukDugme(yazi, sinif) {
+  var d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'kucuk-dugme' + (sinif ? ' ' + sinif : '');
+  d.textContent = yazi;
+  return d;
+}
+
+var kitapKutlama = false;
+
+function kitaplariYukle() {
+  var kutu = document.getElementById('kt-liste');
+  kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  arkaUc('kitaplarim').then(function (c) {
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    kitaplariCiz(c.kitaplar);
+  }).catch(function () { kutu.innerHTML = '<p class="mesaj">Bağlantı kurulamadı.</p>'; });
+}
+
+function kitapGuncelleIstegi(veri, dugme, mesajYeri) {
+  if (dugme) dugme.disabled = true;
+  return arkaUc('kitapGuncelle', veri).then(function (c) {
+    if (!c.tamam) { if (dugme) dugme.disabled = false; if (mesajYeri) mesajYeri.textContent = c.hata; return; }
+    if (c.kitap.durum === 'Bitti' && (veri.durum === 'Bitti' || veri.okunan !== undefined)) kitapKutlama = true;
+    kitaplariYukle();
+  }).catch(function () { if (dugme) dugme.disabled = false; if (mesajYeri) mesajYeri.textContent = 'Bağlantı kurulamadı.'; });
+}
+
+function kitaplariCiz(k) {
+  var o = k.ozet;
+  document.getElementById('kt-ozet').innerHTML =
+    '<span class="cip dogru">📚 Bitirdiğin <b>' + o.biten + '</b></span>' +
+    '<span class="cip">Bu yıl <b>' + o.buYil + '</b></span>' +
+    '<span class="cip">Okunan sayfa <b>' + o.sayfa + '</b></span>' +
+    '<span class="cip">Son 7 gün <b>' + o.buHafta + ' sayfa</b></span>';
+
+  var kutu = document.getElementById('kt-liste');
+  kutu.innerHTML = kitapKutlama ? '<p class="kutlama">🎉 Tebrikler, bir kitap daha bitirdin! Aşağıdan puan verip bir cümle yazabilirsin.</p>' : '';
+  kitapKutlama = false;
+  if (!k.okuyor.length && !k.biten.length && !k.birakilan.length) {
+    kutu.innerHTML = '<p class="soluk">Kitaplığın boş. Başladığın kitabı ekle, okudukça kaçıncı sayfada olduğunu yaz; bitirdiğin kitaplar burada birikir.</p>';
+    return;
+  }
+
+  // Okuduklarım
+  if (k.okuyor.length) {
+    var b1 = document.createElement('h3');
+    b1.textContent = '📖 Okuduklarım';
+    kutu.appendChild(b1);
+  }
+  k.okuyor.forEach(function (x) {
+    var kart = document.createElement('section');
+    kart.className = 'kart kitap-kart';
+    kart.innerHTML = '<div class="odev-ust"><b>' + guvenli(x.kitap) + '</b><b class="neon">%' + x.yuzde + '</b></div>' +
+      (x.yazar ? '<p class="soluk kucuk">' + guvenli(x.yazar) + '</p>' : '') +
+      '<div class="cubuk-yatay"><i style="width:' + x.yuzde + '%"></i></div>' +
+      '<p class="soluk kucuk">Sayfa ' + x.okunan + ' / ' + x.toplam + ' · ' + x.baslama + ' tarihinde başladın' +
+      (x.guncelleme ? ' · son güncelleme ' + x.guncelleme : '') + '</p>';
+    var form = document.createElement('form');
+    form.className = 'satir-form';
+    form.noValidate = true;
+    form.innerHTML = '<input type="number" min="0" max="' + x.toplam + '" inputmode="numeric" placeholder="Kaçıncı sayfadasın?">' +
+      '<button type="submit" class="kucuk-dugme">Kaydet</button>';
+    var giris = form.querySelector('input');
+    var mesajYeri = document.createElement('p');
+    mesajYeri.className = 'mesaj kucuk';
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var s = Number(giris.value);
+      if (giris.value === '' || !(s >= 0 && s <= x.toplam && Math.round(s) === s)) {
+        mesajYeri.textContent = '0 ile ' + x.toplam + ' arasında bir sayfa yaz.';
+        return;
+      }
+      kitapGuncelleIstegi({ no: x.no, okunan: s }, form.querySelector('button'), mesajYeri);
+    });
+    kart.appendChild(form);
+    kart.appendChild(mesajYeri);
+    var dugmeler = document.createElement('div');
+    dugmeler.className = 'dugme-satir';
+    var bitir = kucukDugme('🎉 Bitirdim');
+    bitir.addEventListener('click', function () { kitapGuncelleIstegi({ no: x.no, durum: 'Bitti' }, bitir, mesajYeri); });
+    var birak = kucukDugme('Yarım bıraktım');
+    emin(birak, 'Yarım bıraktım', function () { kitapGuncelleIstegi({ no: x.no, durum: 'Bıraktı' }, birak, mesajYeri); });
+    var sil = kucukDugme('Sil', 'tehlike');
+    emin(sil, 'Sil', function () { kitapSilIstegi(x.no, sil); });
+    dugmeler.appendChild(bitir); dugmeler.appendChild(birak); dugmeler.appendChild(sil);
+    kart.appendChild(dugmeler);
+    kutu.appendChild(kart);
+  });
+
+  // Bitirdiklerim
+  if (k.biten.length) {
+    var b2 = document.createElement('h3');
+    b2.textContent = '✅ Bitirdiklerim (' + k.biten.length + ')';
+    kutu.appendChild(b2);
+  }
+  k.biten.forEach(function (x) {
+    var kart = document.createElement('section');
+    kart.className = 'kart kitap-kart';
+    kart.innerHTML = '<div class="odev-ust"><b>' + guvenli(x.kitap) + '</b><span class="yildiz">' + yildizlar(x.puan) + '</span></div>' +
+      '<p class="soluk kucuk">' + (x.yazar ? guvenli(x.yazar) + ' · ' : '') + x.toplam + ' sayfa · ' +
+      x.baslama + ' – ' + x.bitis + (x.gun ? ' (' + x.gun + ' gün)' : '') + '</p>' +
+      (x.yorum ? '<p class="kucuk">“' + guvenli(x.yorum) + '”</p>' : '');
+    var ac = document.createElement('details');
+    ac.innerHTML = '<summary class="soluk kucuk">' + (x.puan ? 'Puanı / yorumu değiştir' : 'Puan ver, yorum yaz') + '</summary>' +
+      '<div class="yildiz-sec">' + [1, 2, 3, 4, 5].map(function (i) {
+        return '<button type="button" data-p="' + i + '"' + (i <= x.puan ? ' class="dolu"' : '') + '>★</button>';
+      }).join('') + '</div>' +
+      '<form class="satir-form"><input maxlength="300" placeholder="Bu kitap hakkında bir cümle…"><button type="submit" class="kucuk-dugme">Kaydet</button></form>';
+    var puan = x.puan;
+    var yildizDugmeleri = ac.querySelectorAll('.yildiz-sec button');
+    yildizDugmeleri.forEach(function (d) {
+      d.addEventListener('click', function () {
+        puan = Number(d.dataset.p);
+        yildizDugmeleri.forEach(function (y) { y.classList.toggle('dolu', Number(y.dataset.p) <= puan); });
+      });
+    });
+    var yf = ac.querySelector('form');
+    yf.querySelector('input').value = x.yorum;
+    yf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      kitapGuncelleIstegi({ no: x.no, puan: puan, yorum: yf.querySelector('input').value.trim() }, yf.querySelector('button'));
+    });
+    kart.appendChild(ac);
+    var sil = kucukDugme('Sil', 'tehlike');
+    emin(sil, 'Sil', function () { kitapSilIstegi(x.no, sil); });
+    kart.appendChild(sil);
+    kutu.appendChild(kart);
+  });
+
+  // Yarım bıraktıklarım
+  if (k.birakilan.length) {
+    var b3 = document.createElement('h3');
+    b3.textContent = '⏸ Yarım bıraktıklarım (' + k.birakilan.length + ')';
+    kutu.appendChild(b3);
+  }
+  k.birakilan.forEach(function (x) {
+    var kart = document.createElement('section');
+    kart.className = 'kart kitap-kart';
+    kart.innerHTML = '<div class="odev-ust"><b>' + guvenli(x.kitap) + '</b><span class="soluk">%' + x.yuzde + '</span></div>' +
+      '<p class="soluk kucuk">' + (x.yazar ? guvenli(x.yazar) + ' · ' : '') + 'Sayfa ' + x.okunan + ' / ' + x.toplam +
+      (x.bitis ? ' · ' + x.bitis + ' tarihinde bıraktın' : '') + '</p>';
+    var dugmeler = document.createElement('div');
+    dugmeler.className = 'dugme-satir';
+    var devam = kucukDugme('▶ Yeniden okumaya başla');
+    devam.addEventListener('click', function () { kitapGuncelleIstegi({ no: x.no, durum: 'Okuyor' }, devam); });
+    var sil = kucukDugme('Sil', 'tehlike');
+    emin(sil, 'Sil', function () { kitapSilIstegi(x.no, sil); });
+    dugmeler.appendChild(devam); dugmeler.appendChild(sil);
+    kart.appendChild(dugmeler);
+    kutu.appendChild(kart);
+  });
+}
+
+function kitapSilIstegi(no, dugme) {
+  dugme.disabled = true;
+  arkaUc('kitapSil', { no: no }).then(function (c) {
+    if (!c.tamam) { dugme.disabled = false; dugme.textContent = c.hata; return; }
+    kitaplariYukle();
+  }).catch(function () { dugme.disabled = false; });
+}
+
+document.getElementById('kitap-ekle-ac').addEventListener('click', function () {
+  document.getElementById('kitap-formu').reset();
+  var bugun = isoGun(new Date());
+  document.getElementById('kt-baslama').value = bugun;
+  document.getElementById('kt-baslama').max = bugun;
+  yaz('kt-mesaj', '');
+  ekranGoster('ekran-kitap');
+  window.scrollTo(0, 0);
+});
+
+document.getElementById('kitap-formu').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var veri = {
+    kitap: document.getElementById('kt-ad').value.trim(),
+    yazar: document.getElementById('kt-yazar').value.trim(),
+    toplam: Number(document.getElementById('kt-toplam').value),
+    baslama: document.getElementById('kt-baslama').value,
+    okunan: Number(document.getElementById('kt-okunan').value) || 0
+  };
+  if (veri.kitap.length < 2) return yaz('kt-mesaj', 'Kitabın adını yaz.');
+  if (!(veri.toplam >= 1 && veri.toplam <= 5000 && Math.round(veri.toplam) === veri.toplam)) return yaz('kt-mesaj', 'Kitabın toplam sayfa sayısını yaz.');
+  if (!veri.baslama) return yaz('kt-mesaj', 'Başlama tarihini seç.');
+  if (veri.okunan < 0 || veri.okunan > veri.toplam) return yaz('kt-mesaj', 'Bulunduğun sayfa 0 ile ' + veri.toplam + ' arasında olmalı.');
+  var dugme = document.getElementById('kt-kaydet');
+  dugme.disabled = true;
+  yaz('kt-mesaj', 'Kaydediliyor…');
+  arkaUc('kitapEkle', veri).then(function (c) {
+    if (!c.tamam) return yaz('kt-mesaj', c.hata);
+    ekranaGit('ekran-kitaplar');
+  }).catch(function () { yaz('kt-mesaj', 'Bağlantı kurulamadı.'); })
+    .then(function () { dugme.disabled = false; });
+});
+
+// Öğretmen ekranları için kitap özeti kartı (öğrenci detayı).
+function kitapKartiHtml(k) {
+  var h = '<span class="soluk">📚 Kitap okuma</span><div class="cipler">' +
+    '<span class="cip dogru">Bitirdiği <b>' + k.ozet.biten + '</b></span>' +
+    '<span class="cip">Okunan sayfa <b>' + k.ozet.sayfa + '</b></span>' +
+    '<span class="cip">Son 7 gün <b>' + k.ozet.buHafta + ' sayfa</b></span></div>';
+  h += k.okuyor.map(function (x) {
+    return '<div class="kitap-satir"><div class="odev-ust"><span>📖 ' + guvenli(x.kitap) + ' <small class="soluk">' + x.okunan + '/' + x.toplam +
+      ' · başladı ' + x.baslama + '</small></span><b class="neon">%' + x.yuzde + '</b></div>' +
+      '<div class="cubuk-yatay"><i style="width:' + x.yuzde + '%"></i></div></div>';
+  }).join('');
+  h += k.biten.slice(0, 10).map(function (x) {
+    return '<div class="odev-ust"><span>✅ ' + guvenli(x.kitap) + ' <small class="soluk">' + x.toplam + ' s. · ' + x.bitis +
+      (x.gun ? ' · ' + x.gun + ' gün' : '') + '</small>' + (x.yorum ? '<br><small>“' + guvenli(x.yorum) + '”</small>' : '') +
+      '</span><span class="yildiz">' + (x.puan ? yildizlar(x.puan) : '') + '</span></div>';
+  }).join('');
+  h += k.birakilan.slice(0, 5).map(function (x) {
+    return '<div class="odev-ust"><span class="soluk">⏸ ' + guvenli(x.kitap) + ' <small>' + x.okunan + '/' + x.toplam + '</small></span><span class="soluk kucuk">bıraktı</span></div>';
+  }).join('');
+  return h;
+}
+
+
 // ─────────── RAPORLAR (öğretmen) ───────────
 
 var raporSecenek = null, sonRapor = null, sonRaporIstegi = null;
@@ -1559,6 +1807,7 @@ function raporuCiz(r) {
     (tekKisi ? '' : '<span class="cip">Kayıt giren <b>' + g.calisan + ' / ' + g.ogrenci + '</b></span>') +
     '<span class="cip">Soru <b>' + g.soru + '</b></span><span class="cip dogru">Başarı <b>' + yuzdeYazi(g.yuzde) + '</b></span>' +
     '<span class="cip">Deneme <b>' + g.deneme + '</b></span>' +
+    (g.okunanSayfa !== undefined ? '<span class="cip">📚 Okunan sayfa <b>' + g.okunanSayfa + '</b></span><span class="cip dogru">Biten kitap <b>' + g.bitenKitap + '</b></span>' : '') +
     (g.odevGeciken ? '<span class="cip yanlis">Geciken ödev <b>' + g.odevGeciken + '</b></span>' : '') + '</div></section>';
 
   // Günlük grafik
@@ -1579,14 +1828,18 @@ function raporuCiz(r) {
       (s0.hedef ? '<span class="cip">🎯 Hedefi tuttuğu gün <b>' + s0.hedefGun + '</b> (' + s0.hedef + ' soru)</span>' : '') +
       '<span class="cip">Ödev <b>' + (s0.odev.teslim + s0.odev.gec) + ' / ' + s0.odev.verilen + '</b></span>' +
       (s0.odev.gec ? '<span class="cip">Geç <b>' + s0.odev.gec + '</b></span>' : '') +
-      (s0.odev.gecti ? '<span class="cip yanlis">Teslim etmedi <b>' + s0.odev.gecti + '</b></span>' : '') + '</div></section>';
+      (s0.odev.gecti ? '<span class="cip yanlis">Teslim etmedi <b>' + s0.odev.gecti + '</b></span>' : '') +
+      (s0.kitap ? '<span class="cip">📚 Okuduğu sayfa <b>' + s0.kitap.sayfa + '</b></span><span class="cip">Biten kitap <b>' + s0.kitap.biten + '</b></span>' : '') +
+      '</div></section>';
   } else {
-    html += '<h3>Öğrenciler</h3><div class="tablo-kap"><table class="tablo"><thead><tr><th>Öğrenci</th><th>Soru</th><th>%</th><th>Gün</th><th>Seri</th><th>Ödev</th><th>Son TYT</th></tr></thead><tbody>' +
+    html += '<h3>Öğrenciler</h3><div class="tablo-kap"><table class="tablo"><thead><tr><th>Öğrenci</th><th>Soru</th><th>%</th><th>Gün</th><th>Seri</th><th>Ödev</th><th>Son TYT</th><th>Kitap</th></tr></thead><tbody>' +
       r.ogrenciler.map(function (s) {
         var od = s.odev.verilen ? (s.odev.teslim + s.odev.gec) + '/' + s.odev.verilen + (s.odev.gecti ? ' <span class="eksik">(' + s.odev.gecti + '!)</span>' : '') : '–';
         return '<tr' + (s.kayit === 0 ? ' class="uyari-satir"' : '') + '><td>' + guvenli(s.ad) + '<small class="soluk"> ' + guvenli(s.sinif || '') + '</small></td>' +
           '<td>' + s.soru + '</td><td>' + yuzdeYazi(s.yuzde) + '</td><td>' + s.aktifGun + '</td><td>' + (s.seri ? '🔥' + s.seri : '–') + '</td>' +
-          '<td>' + od + '</td><td>' + (s.sonNet['TYT'] !== undefined ? s.sonNet['TYT'] : '–') + '</td></tr>';
+          '<td>' + od + '</td><td>' + (s.sonNet['TYT'] !== undefined ? s.sonNet['TYT'] : '–') + '</td>' +
+          '<td>' + (s.kitap && (s.kitap.sayfa || s.kitap.okuyor || s.kitap.biten) ? s.kitap.sayfa + ' s.' + (s.kitap.biten ? ' · ✅' + s.kitap.biten : '') +
+            (s.kitap.okuyor ? ' · 📖' + s.kitap.okuyor : '') : '–') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
@@ -1632,7 +1885,16 @@ function raporuCiz(r) {
       return '<div class="odev-ust"><span>' + x.tarih + ' · ' + guvenli(x.tur) + ' · ' + guvenli(x.adi) + ' ' + (x.yer === 'Okul' ? '🏫' : '🏠') + '</span><b class="neon">' + x.net + '</b></div>';
     }).join('') + '</section>';
   }
-  if (!g.kayit && !g.deneme) html += '<p class="soluk">Bu dönemde kayıt yok.</p>';
+  if (r.kitaplar && r.kitaplar.length) {
+    html += '<section class="kart"><span class="soluk">📚 Kitap okuma</span>' + r.kitaplar.map(function (x) {
+      var durum = x.durum === 'Bitti' ? '✅ ' + x.bitis : x.durum === 'Bıraktı' ? '⏸ bıraktı' : '📖 %' + x.yuzde;
+      return '<div class="kitap-satir"><div class="odev-ust"><span>' + (tekKisi ? '' : guvenli(x.ad) + ' · ') + '<b>' + guvenli(x.kitap) + '</b>' +
+        ' <small class="soluk">' + x.okunan + '/' + x.toplam + ' s.' + (x.aralikSayfa ? ' · bu dönem ' + x.aralikSayfa + ' s.' : '') +
+        (x.puan ? ' · ' + yildizlar(x.puan) : '') + '</small></span><span class="kucuk">' + durum + '</span></div>' +
+        (x.durum === 'Okuyor' ? '<div class="cubuk-yatay"><i style="width:' + x.yuzde + '%"></i></div>' : '') + '</div>';
+    }).join('') + '</section>';
+  }
+  if (!g.kayit && !g.deneme && !(r.kitaplar && r.kitaplar.length)) html += '<p class="soluk">Bu dönemde kayıt yok.</p>';
   kutu.innerHTML = html;
 }
 

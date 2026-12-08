@@ -178,6 +178,37 @@
     </form>
   </main>
 
+  <!-- 13) KİTAPLIĞIM -->
+  <main id="ekran-kitaplar" class="ekran gizli">
+    <header class="ust">
+      <span></span>
+      <h2>Kitaplığım</h2>
+      <span></span>
+    </header>
+    <div id="kt-ozet" class="cipler"></div>
+    <button class="ana-dugme" id="kitap-ekle-ac">+ Başladığım kitabı ekle</button>
+    <div id="kt-liste" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 14) KİTAP EKLE -->
+  <main id="ekran-kitap" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-kitaplar">← Geri</button>
+      <h2>Kitap ekle</h2>
+      <span></span>
+    </header>
+    <form id="kitap-formu" class="form" novalidate>
+      <label>Kitabın adı <input id="kt-ad" maxlength="120" placeholder="ör. Küçük Prens" autocomplete="off"></label>
+      <label>Yazarı <input id="kt-yazar" maxlength="80" placeholder="ör. Antoine de Saint-Exupéry" autocomplete="off"></label>
+      <label>Toplam sayfa <input id="kt-toplam" type="number" min="1" max="5000" inputmode="numeric" placeholder="ör. 96"></label>
+      <label>Başlama tarihi <input id="kt-baslama" type="date"></label>
+      <label>Şu an kaçıncı sayfadasın? <small class="soluk">(yeni başladıysan boş bırak)</small>
+        <input id="kt-okunan" type="number" min="0" max="5000" inputmode="numeric" placeholder="0"></label>
+      <p class="mesaj" id="kt-mesaj"></p>
+      <button type="submit" class="ana-dugme" id="kt-kaydet">Kaydet</button>
+    </form>
+  </main>
+
   <!-- 10) GEÇMİŞİM -->
   <main id="ekran-gecmis" class="ekran gizli">
     <header class="ust">
@@ -468,6 +499,7 @@
     <button data-git="ekran-ogrenci"><span>🏠</span>Ana sayfa</button>
     <button data-git="ekran-odevlerim"><span>📚</span>Ödevler</button>
     <button data-git="ekran-denemeler"><span>📝</span>Deneme</button>
+    <button data-git="ekran-kitaplar"><span>📖</span>Kitaplar</button>
     <button data-git="ekran-gecmis"><span>📈</span>Geçmiş</button>
   </nav>
 
