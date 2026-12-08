@@ -299,29 +299,85 @@
     <button class="ana-dugme" data-git="ekran-ogrenci">Ana sayfaya dön</button>
   </main>
 
-  <!-- 7) ÖĞRETMEN PANELİ (iskelet) -->
-  <main id="ekran-ogretmen" class="ekran gizli">
+  <!-- ÖĞRETMEN PANOSU: sol menü (telefonda üst şerit) -->
+  <nav id="pano-menu" class="pano-menu gizli">
+    <div class="pano-marka"><b>CHT</b><small class="soluk">Öğretmen panosu</small></div>
+    <button data-git="ekran-ogretmen">🏠<span>Genel bakış</span></button>
+    <button data-git="ekran-siniflar">👥<span>Öğrenciler</span></button>
+    <button data-git="ekran-odevler">📝<span>Ödevler</span></button>
+    <button data-git="ekran-kaynaklar">📚<span>Kaynaklar</span></button>
+    <button data-git="ekran-o-kitaplar">📖<span>Kitaplar</span></button>
+    <button data-git="ekran-o-denemeler">🎯<span>Denemeler</span></button>
+    <button data-git="ekran-rapor">📊<span>Raporlar</span></button>
+    <button data-git="ekran-onaylar">✅<span>Onaylar</span><i class="rozet gizli" id="m-onay-sayi">0</i></button>
+    <button data-git="ekran-ayarlar">⚙️<span>Ayarlar</span></button>
+    <div class="pano-alt">
+      <button data-sifre title="Şifre">🔑<span>Şifre</span></button>
+      <button data-cikis>↩<span>Çıkış</span></button>
+    </div>
+  </nav>
+
+  <!-- 7) ÖĞRETMEN › GENEL BAKIŞ -->
+  <main id="ekran-ogretmen" class="ekran pano gizli">
     <header class="ust">
       <div>
-        <p class="soluk">Panel</p>
-        <h2 id="ogretmen-ad">Cerrah Hoca</h2>
+        <p class="soluk" id="p-tarih">Genel bakış</p>
+        <h2>Merhaba, <span id="ogretmen-ad">Cerrah Hoca</span></h2>
       </div>
-      <div class="ust-dugmeler"><button class="cikis" data-sifre title="Şifre">🔑</button><button class="cikis" data-cikis>Çıkış</button></div>
+      <div class="ust-dugmeler">
+        <button class="kucuk-dugme" id="odev-ver-ac">+ Ödev ver</button>
+        <button class="kucuk-dugme ikincil" id="p-yenile" title="Yenile">⟳</button>
+      </div>
     </header>
-    <section class="kart ozet-satir">
-      <div><p class="buyuk"><span class="neon" id="p-giren">0</span><span class="soluk kucuk"> / <span id="p-toplam">0</span></span></p><p class="soluk">bugün kayıt giren</p></div>
-      <div><p class="buyuk neon" id="p-soru">0</p><p class="soluk">bugün çözülen soru</p></div>
+    <button type="button" id="p-bekleyen-kutu" class="kart uyari-bant gizli" data-git="ekran-onaylar">
+      ⚠ <b><span id="p-bekleyen-sayi">0</span> üyelik onay bekliyor</b> <span class="soluk">· incelemek için dokun</span>
+    </button>
+    <section class="kpi-satir">
+      <div class="kart kpi"><small class="soluk">Bugün kayıt giren</small><p class="buyuk"><span class="neon" id="p-giren">0</span><span class="soluk kucuk"> / <span id="p-toplam">0</span></span></p></div>
+      <div class="kart kpi"><small class="soluk">Bugün çözülen soru</small><p class="buyuk neon" id="p-soru">0</p></div>
+      <div class="kart kpi"><small class="soluk">7 gün soru</small><p class="buyuk" id="k-hafta-soru">0</p></div>
+      <div class="kart kpi"><small class="soluk">7 gün doğruluk</small><p class="buyuk neon" id="k-hafta-yuzde">–</p></div>
+      <div class="kart kpi"><small class="soluk">Uyarı alan öğrenci</small><p class="buyuk eksik" id="k-uyari">0</p></div>
+      <div class="kart kpi"><small class="soluk">Şu an okunan kitap</small><p class="buyuk" id="k-kitap">0</p></div>
     </section>
-    <section id="p-bekleyen-kutu" class="gizli">
-      <h3>Üyelik onayı bekleyenler <span class="etiket gecti" id="p-bekleyen-sayi">0</span></h3>
-      <div id="p-bekleyenler" class="liste"></div>
+    <section class="pano-izgara">
+      <div class="kart widget genis">
+        <div class="widget-ust"><h3>Son 7 gün · okul geneli</h3><small class="soluk">çubuk: soru · neon: doğru · sayı: kayıt giren kişi</small></div>
+        <div id="w-grafik" class="grafik pano-grafik"></div>
+      </div>
+      <div class="kart widget">
+        <div class="widget-ust"><h3>Uyarılar</h3><button class="bag" data-git="ekran-siniflar">Tümü →</button></div>
+        <div id="w-uyarilar" class="liste sik"></div>
+      </div>
+      <div class="kart widget genis">
+        <div class="widget-ust"><h3>Son işlem yapanlar</h3></div>
+        <div id="p-son" class="liste sik"><p class="soluk">Yükleniyor…</p></div>
+      </div>
+      <div class="kart widget">
+        <div class="widget-ust"><h3>Sınıflar</h3><button class="bag" data-git="ekran-siniflar">Öğrenciler →</button></div>
+        <div id="p-siniflar" class="sinif-izgara"></div>
+      </div>
+      <div class="kart widget">
+        <div class="widget-ust"><h3>Açık ödevler</h3><button class="bag" data-git="ekran-odevler">Tümü →</button></div>
+        <div id="w-odevler" class="liste sik"><p class="soluk">Yükleniyor…</p></div>
+      </div>
+      <div class="kart widget">
+        <div class="widget-ust"><h3>Okunan kitaplar</h3><button class="bag" data-git="ekran-o-kitaplar">Tümü →</button></div>
+        <div id="w-kitaplar" class="liste sik"></div>
+      </div>
+      <div class="kart widget">
+        <div class="widget-ust"><h3>Son denemeler</h3><button class="bag" data-git="ekran-o-denemeler">Tümü →</button></div>
+        <div id="w-denemeler" class="liste sik"></div>
+      </div>
     </section>
-    <div class="dugme-satir iki">
-      <button class="ana-dugme" id="odev-ver-ac">+ Ödev ver</button>
-      <button class="ana-dugme ikincil-ana" data-git="ekran-kaynaklar">📚 Kaynaklar</button>
-    </div>
-    <button class="ana-dugme ikincil-ana" data-git="ekran-rapor">📊 Raporlar</button>
-    <button type="button" class="kucuk-dugme ikincil" id="p-ekle-ac">+ Öğrenci ekle</button>
+  </main>
+
+  <!-- 7a) ÖĞRETMEN › ÖĞRENCİLER: arama, sınıf seçimi, öğrenci ekle -->
+  <main id="ekran-siniflar" class="ekran pano gizli">
+    <header class="ust">
+      <div><p class="soluk">Pano</p><h2>Öğrenciler</h2></div>
+      <div class="ust-dugmeler"><button type="button" class="kucuk-dugme" id="p-ekle-ac">+ Öğrenci ekle</button></div>
+    </header>
     <form id="p-ekle" class="form kart gizli">
       <label>Ad Soyad <input id="p-e-ad" autocomplete="off"></label>
       <label>Gmail <input id="p-e-gmail" type="email" autocapitalize="none" autocomplete="off"></label>
@@ -331,30 +387,91 @@
       <button type="submit" class="ana-dugme" id="p-e-kaydet">Ekle</button>
       <button type="button" class="cikis" id="p-e-vazgec">Vazgeç</button>
     </form>
-    <h3>Son işlem yapanlar</h3>
-    <div id="p-son" class="liste"><p class="soluk">Yükleniyor…</p></div>
-    <h3>Sınıflar <small class="soluk">· pembe: bugün kayıt yok ya da ödevi gecikti</small></h3>
-    <div id="p-siniflar" class="sinif-izgara"></div>
-    <h3>📖 Okunan kitaplar</h3>
+    <div class="arac-satir">
+      <input id="ol-ara" type="search" placeholder="Ad, Gmail ya da sınıf ara…" autocomplete="off">
+      <select id="ol-sinif"><option value="">Tüm sınıflar</option></select>
+      <select id="ol-durum">
+        <option value="">Herkes</option>
+        <option value="uyari">Uyarı alanlar</option>
+        <option value="bugun">Bugün kayıt girenler</option>
+        <option value="kapali">Kapalı hesaplar</option>
+      </select>
+    </div>
+    <div id="o-sinif-kutular" class="sinif-izgara"></div>
+    <p class="soluk kucuk" id="ol-sayi"></p>
+    <div id="ol-liste" class="liste iki-sutun"></div>
+  </main>
+
+  <!-- 7b) SINIF (öğretmen): bir sınıfın öğrencileri -->
+  <main id="ekran-sinif" class="ekran pano gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-siniflar">← Öğrenciler</button>
+      <h2 id="s-baslik">Sınıf</h2>
+    </header>
+    <p class="soluk" id="s-ozet"></p>
+    <div id="s-ogrenciler" class="liste iki-sutun"></div>
+  </main>
+
+  <!-- 7c) ÖĞRETMEN › ÖDEVLER -->
+  <main id="ekran-odevler" class="ekran pano gizli">
+    <header class="ust">
+      <div><p class="soluk">Pano</p><h2>Ödevler</h2></div>
+      <div class="ust-dugmeler"><button class="kucuk-dugme" id="odev-ver-ac2">+ Ödev ver</button></div>
+    </header>
+    <div id="ogretmen-odevler" class="liste iki-sutun"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 7d) ÖĞRETMEN › KİTAPLAR -->
+  <main id="ekran-o-kitaplar" class="ekran pano gizli">
+    <header class="ust"><div><p class="soluk">Pano</p><h2>📖 Okunan kitaplar</h2></div></header>
     <div id="p-kitap-ozet" class="cipler"></div>
     <div id="p-kitap-filtre" class="cipler">
       <button type="button" class="cip secilebilir secili" data-filtre="Okuyor">Okunanlar</button>
       <button type="button" class="cip secilebilir" data-filtre="Bitti">Bitenler</button>
       <button type="button" class="cip secilebilir" data-filtre="">Tümü</button>
     </div>
-    <div id="p-kitaplar" class="liste"></div>
-    <h3>Verilen ödevler</h3>
-    <div id="ogretmen-odevler" class="liste"><p class="soluk">Yükleniyor…</p></div>
+    <div id="p-kitaplar" class="liste iki-sutun"></div>
   </main>
 
-  <!-- 7b) SINIF (öğretmen): bir sınıfın öğrencileri -->
-  <main id="ekran-sinif" class="ekran gizli">
-    <header class="ust">
-      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
-      <h2 id="s-baslik">Sınıf</h2>
-    </header>
-    <p class="soluk" id="s-ozet"></p>
-    <div id="s-ogrenciler" class="liste"></div>
+  <!-- 7e) ÖĞRETMEN › DENEMELER -->
+  <main id="ekran-o-denemeler" class="ekran pano gizli">
+    <header class="ust"><div><p class="soluk">Pano</p><h2>🎯 Denemeler</h2></div></header>
+    <div id="od-filtre" class="cipler">
+      <button type="button" class="cip secilebilir secili" data-tur="">Tümü</button>
+      <button type="button" class="cip secilebilir" data-tur="TYT">TYT</button>
+      <button type="button" class="cip secilebilir" data-tur="AYT">AYT</button>
+    </div>
+    <p class="soluk kucuk">Öğrencilerin girdiği en yeni 30 deneme. Öğrenci bazında gelişim için Raporlar'a bakın.</p>
+    <div id="od-liste" class="liste iki-sutun"></div>
+  </main>
+
+  <!-- 7f) ÖĞRETMEN › ONAYLAR -->
+  <main id="ekran-onaylar" class="ekran pano gizli">
+    <header class="ust"><div><p class="soluk">Pano</p><h2>✅ Üyelik onayları</h2></div></header>
+    <p class="soluk kucuk">Bilgileri okul listesiyle uyuşmayan ya da başka Gmail'de kayıtlı başvurular. Onaylanan öğrenci hemen girebilir; reddedilen başvuru silinir.</p>
+    <div id="p-bekleyenler" class="liste iki-sutun"></div>
+    <p class="soluk gizli" id="p-bekleyen-yok">Onay bekleyen başvuru yok. 🎉</p>
+  </main>
+
+  <!-- 7g) ÖĞRETMEN › AYARLAR -->
+  <main id="ekran-ayarlar" class="ekran pano gizli">
+    <header class="ust"><div><p class="soluk">Pano</p><h2>⚙️ Ayarlar</h2></div></header>
+    <div class="pano-izgara">
+      <section class="kart widget genis">
+        <div class="widget-ust"><h3>Uygulama ayarları</h3><small class="soluk">Değişiklik hemen geçerli olur</small></div>
+        <div id="ay-liste" class="ayar-liste"><p class="soluk">Yükleniyor…</p></div>
+      </section>
+      <section class="kart widget">
+        <div class="widget-ust"><h3>Bağlantılar</h3></div>
+        <div id="ay-bilgi" class="liste sik"></div>
+      </section>
+      <section class="kart widget">
+        <div class="widget-ust"><h3>Hatırlatma maili şablonu</h3><span class="etiket gec">onay bekliyor</span></div>
+        <p class="soluk kucuk">Mailler pilot boyunca kapalı. Açmadan önce bu metni birlikte gözden geçireceğiz.</p>
+        <p><b id="ay-konu"></b></p>
+        <pre id="ay-metin" class="sablon"></pre>
+      </section>
+    </div>
   </main>
 
   <!-- 13) RAPORLAR (öğretmen) -->
@@ -396,7 +513,7 @@
   <!-- 8) ÖDEV VER -->
   <main id="ekran-odev-ver" class="ekran gizli">
     <header class="ust">
-      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
+      <button class="geri" data-git="ekran-odevler">← Geri</button>
       <h2>Ödev ver</h2>
       <span></span>
     </header>
