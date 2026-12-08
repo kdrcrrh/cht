@@ -331,10 +331,30 @@
       <button type="submit" class="ana-dugme" id="p-e-kaydet">Ekle</button>
       <button type="button" class="cikis" id="p-e-vazgec">Vazgeç</button>
     </form>
-    <h3>Öğrenciler <small class="soluk">· pembe nokta: bugün kayıt yok ya da ödevi gecikti</small></h3>
-    <div id="p-ogrenciler" class="liste"><p class="soluk">Yükleniyor…</p></div>
+    <h3>Son işlem yapanlar</h3>
+    <div id="p-son" class="liste"><p class="soluk">Yükleniyor…</p></div>
+    <h3>Sınıflar <small class="soluk">· pembe: bugün kayıt yok ya da ödevi gecikti</small></h3>
+    <div id="p-siniflar" class="sinif-izgara"></div>
+    <h3>📖 Okunan kitaplar</h3>
+    <div id="p-kitap-ozet" class="cipler"></div>
+    <div id="p-kitap-filtre" class="cipler">
+      <button type="button" class="cip secilebilir secili" data-filtre="Okuyor">Okunanlar</button>
+      <button type="button" class="cip secilebilir" data-filtre="Bitti">Bitenler</button>
+      <button type="button" class="cip secilebilir" data-filtre="">Tümü</button>
+    </div>
+    <div id="p-kitaplar" class="liste"></div>
     <h3>Verilen ödevler</h3>
     <div id="ogretmen-odevler" class="liste"><p class="soluk">Yükleniyor…</p></div>
+  </main>
+
+  <!-- 7b) SINIF (öğretmen): bir sınıfın öğrencileri -->
+  <main id="ekran-sinif" class="ekran gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-ogretmen">← Geri</button>
+      <h2 id="s-baslik">Sınıf</h2>
+    </header>
+    <p class="soluk" id="s-ozet"></p>
+    <div id="s-ogrenciler" class="liste"></div>
   </main>
 
   <!-- 13) RAPORLAR (öğretmen) -->
