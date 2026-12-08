@@ -835,7 +835,8 @@ function ogrenciListesiCiz() {
 }
 
 // ── Pano › Ayarlar ──
-function ayarlariYukle() {
+function ayarlariYukle(deneme) {
+  deneme = deneme || 0;
   arkaUc('panoAyarlari').then(function (c) {
     var kutu = document.getElementById('ay-liste');
     if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
@@ -850,7 +851,17 @@ function ayarlariYukle() {
       (b.klasor ? '<a class="kucuk-dugme ikincil" target="_blank" rel="noopener" href="' + guvenli(b.klasor) + '">🖼 Fotoğraf klasörünü aç</a>' : '');
     yaz('ay-konu', b.hatirlatmaKonusu);
     yaz('ay-metin', b.hatirlatmaMetni);
-  }).catch(function () { document.getElementById('ay-liste').innerHTML = '<p class="mesaj">Bağlantı kurulamadı.</p>'; });
+  }).catch(function (h) {
+    console.error('panoAyarlari', h);
+    // Bir kez kendiliğinden yeniden dene; olmazsa gerçek nedeni ve "Tekrar dene" düğmesini göster.
+    if (deneme < 1) { setTimeout(function () { ayarlariYukle(deneme + 1); }, 1500); return; }
+    var kutu = document.getElementById('ay-liste');
+    kutu.innerHTML = '<p class="mesaj">Ayarlar yüklenemedi.<br><small class="soluk">' + guvenli(String(h && h.message || h)) + '</small></p>';
+    var d = document.createElement('button');
+    d.type = 'button'; d.className = 'kucuk-dugme ikincil'; d.textContent = '⟳ Tekrar dene';
+    d.addEventListener('click', function () { kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>'; ayarlariYukle(0); });
+    kutu.appendChild(d);
+  });
 }
 
 function ayarSatiri(x) {
