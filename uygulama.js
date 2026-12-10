@@ -774,15 +774,22 @@ function okulGrafigiCiz(hafta) {
   }).join('');
 }
 
-// Uyarı alan açık hesaplar (bugün kayıt yok ya da ödevi gecikmiş): önce geciken ödevliler.
+// Uyarı nedeni: son N günde hiç soru kaydı yok (günlük değil) ya da ödev gecikmiş.
+function sessizYazi(s) {
+  var n = (panelVerisi && panelVerisi.uyariGun) || 7;
+  if (s.sessizGun === null || s.sessizGun === undefined) return 'Hiç soru kaydı yok';
+  return Math.max(s.sessizGun, n) + ' gündür soru yok';
+}
+
+// Uyarı alan açık hesaplar (son 7 günde soru yok ya da ödevi gecikmiş): önce geciken ödevliler.
 function uyarilariCiz(acik) {
   var kutu = document.getElementById('w-uyarilar');
   var liste = acik.filter(function (s) { return s.uyari; })
     .sort(function (a, b) { return (b.geciken || 0) - (a.geciken || 0) || (a.sonIslem || 0) - (b.sonIslem || 0); });
   kutu.innerHTML = '';
-  if (!liste.length) { kutu.innerHTML = '<p class="soluk">Bugün herkes yolunda. 🎉</p>'; return; }
+  if (!liste.length) { kutu.innerHTML = '<p class="soluk">Herkes yolunda. 🎉</p>'; return; }
   liste.slice(0, 8).forEach(function (s) {
-    var neden = s.geciken ? s.geciken + ' ödev gecikti' : 'Bugün kayıt yok';
+    var neden = [s.geciken ? s.geciken + ' ödev gecikti' : '', s.sessiz ? sessizYazi(s) : ''].filter(Boolean).join(' · ');
     var son = s.sonIslem ? 'son: ' + kisaZaman(s.sonIslem) : 'hiç işlem yok';
     kutu.appendChild(miniSatir(s.ad, [s.sinif, neden, son].filter(Boolean).join(' · '), '', function () { detayiAc(s.gmail, s.ad, 'ekran-ogretmen'); }, true));
   });
@@ -1064,7 +1071,9 @@ function ogrenciSatiri(s, geri, ek) {
   if (ek) alt.push(ek);
   else if (s.sinif) alt.push(s.sinif);
   if (s.kapali) alt.push('Kapalı');
-  else alt.push(s.bugunKayit ? 'Bugün ' + s.bugunSoru + ' soru' : 'Bugün kayıt yok');
+  else if (s.bugunKayit) alt.push('Bugün ' + s.bugunSoru + ' soru');
+  else if (s.sessiz) alt.push(sessizYazi(s));
+  else alt.push(s.haftaSoru ? '7 günde ' + s.haftaSoru + ' soru' : 'Bugün kayıt yok');
   if (s.geciken && !s.kapali) alt.push(s.geciken + ' ödev gecikti');
   satir.innerHTML =
     '<span class="nokta' + (s.kapali ? ' kapali' : s.uyari ? ' uyari' : '') + '"></span>' +
