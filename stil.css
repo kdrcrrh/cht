@@ -430,3 +430,25 @@ body.panolu .geri[data-git="ekran-ogretmen"] { display: none; }
 .kayit-duzenle input[name="cevaplar"], .kayit-duzenle input[name="anahtar"] {
   text-transform: uppercase; letter-spacing: 2px; font-family: ui-monospace, Consolas, monospace;
 }
+
+/* Giriş ekranı: güvenceler + KVKK */
+.guvenceler { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.guvenceler .etiket { text-align: center; font-size: 12px; letter-spacing: 2px; font-weight: 800; color: var(--neon); }
+.guvenceler .baslik { text-align: center; font-size: 19px; font-weight: 800; margin-top: -4px; }
+.g-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g-kutu { background: var(--kart); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; border: 1px solid #ffffff10; }
+.g-kutu i { font-style: normal; width: 34px; height: 34px; border-radius: 11px; background: #7C5CFF33; display: grid; place-items: center; font-size: 18px; }
+.g-kutu b { font-size: 14px; }
+.g-kutu span { font-size: 12.5px; line-height: 1.35; color: var(--soluk); }
+.kvkk { background: var(--kart); border-radius: 16px; border: 1px solid #C6F43244; overflow: hidden; }
+.kvkk summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14.5px; }
+.kvkk summary::-webkit-details-marker { display: none; }
+.kvkk summary .rozet { background: var(--neon); color: var(--zemin); font-size: 11px; font-weight: 900; border-radius: 8px; padding: 3px 7px; }
+.kvkk summary .ok { margin-left: auto; color: var(--soluk); transition: transform .2s; }
+.kvkk[open] summary .ok { transform: rotate(180deg); }
+.kvkk ul { list-style: none; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 9px; }
+.kvkk li { position: relative; padding-left: 22px; font-size: 13px; line-height: 1.4; color: var(--soluk); }
+.kvkk li::before { content: "✓"; position: absolute; left: 2px; top: 0; color: var(--neon); font-weight: 900; }
+.kvkk li b { color: var(--metin); }
+.kvkk .not { margin: 0 14px 14px; padding: 9px 11px; border-radius: 10px; background: #FF7A9A18; border-left: 3px solid var(--pembe); font-size: 12.5px; color: var(--soluk); }
+.guvenceler .tumu { text-align: center; }
