@@ -558,7 +558,31 @@ function ogretmenOdevleriYukle() {
         o.teslim + ' / ' + o.kisi + ' teslim</span></div>' +
         '<p>Sayfa ' + guvenli(o.sayfalar) + '</p>' +
         '<p class="soluk">Son tarih: ' + o.sonTarih + (o.gecti ? ' (geçti)' : '') + '</p>' +
-        (o.eksikler.length ? '<p class="eksik">Teslim etmeyen: ' + o.eksikler.map(guvenli).join(', ') + '</p>' : '');
+        (o.eksikler.length ? '<p class="eksik">Teslim etmeyen: ' + o.eksikler.map(guvenli).join(', ') + '</p>' : '') +
+        (o.not ? '<p class="soluk kucuk">Not: ' + guvenli(o.not) + '</p>' : '');
+      var dugmeler = document.createElement('div');
+      dugmeler.className = 'dugme-satir';
+      var duz = kucukDugme('✏️ Düzenle', 'ikincil');
+      duz.addEventListener('click', function () { odevFormunuAc(o); });
+      var sil = kucukDugme('Sil', 'tehlike');
+      var sMesaj = document.createElement('p');
+      sMesaj.className = 'mesaj';
+      sil.addEventListener('click', function () {   // ilk basışta (emin sormadan önce) uyarı
+        if (!sil.dataset.emin) sMesaj.textContent = o.teslim ?
+          'Ödev silinir; teslim edilen ' + o.teslim + ' kayıt silinmez, normal soru kaydı olarak kalır.' : '';
+      });
+      emin(sil, 'Sil', function () {
+        sil.disabled = true;
+        sil.textContent = 'Siliniyor…';
+        arkaUc('odevSil', { no: o.no, onay: 'SİL' }).then(function (c) {
+          if (!c.tamam) { sil.disabled = false; sil.textContent = 'Sil'; sMesaj.textContent = c.hata; return; }
+          ogretmenOdevleriYukle();
+        }).catch(function () { sil.disabled = false; sil.textContent = 'Sil'; sMesaj.textContent = 'Bağlantı kurulamadı.'; });
+      });
+      dugmeler.appendChild(duz);
+      dugmeler.appendChild(sil);
+      kart.appendChild(dugmeler);
+      kart.appendChild(sMesaj);
       kutu.appendChild(kart);
     });
   });
@@ -589,24 +613,43 @@ function acikOdevlerCiz(odevler) {
 
 function odevMesaj(m) { yaz('o-mesaj', m || ''); }
 
-document.getElementById('odev-ver-ac').addEventListener('click', function () {
+var duzenlenenOdev = null;   // ödev düzenleniyorsa o ödev, yeni ödevde null
+
+document.getElementById('odev-ver-ac').addEventListener('click', function () { odevFormunuAc(null); });
+
+// Ödev formu: odev verilirse düzenleme (alanlar dolu gelir), verilmezse yeni ödev.
+function odevFormunuAc(odev) {
+  duzenlenenOdev = odev;
   document.getElementById('odev-formu').reset();
-  document.getElementById('o-ogrenciler').classList.add('gizli');
-  // Varsayılan son tarih: 1 hafta sonra; geçmiş tarih seçilemesin.
-  var bugun = new Date();
-  var hafta = new Date(Date.now() + 7 * 864e5);
-  document.getElementById('o-son').min = isoGun(bugun);
-  document.getElementById('o-son').value = isoGun(hafta);
+  yaz('o-baslik', odev ? 'Ödevi düzenle' : 'Ödev ver');
+  yaz('o-gonder', odev ? 'Değişiklikleri kaydet' : 'Ödevi gönder');
+  var son = document.getElementById('o-son');
+  if (odev) {
+    document.getElementById('o-kaynak').value = odev.kaynak;
+    document.getElementById('o-sayfalar').value = odev.sayfalar;
+    document.getElementById('o-not').value = odev.not || '';
+    son.removeAttribute('min');
+    son.value = odev.sonTarihIso;
+  } else {
+    // Varsayılan son tarih: 1 hafta sonra; geçmiş tarih seçilemesin.
+    son.min = isoGun(new Date());
+    son.value = isoGun(new Date(Date.now() + 7 * 864e5));
+  }
+  var secerek = odev && odev.kime !== 'TÜMÜ';
+  document.querySelector('input[name="kime"][value="' + (secerek ? 'SEC' : 'TÜMÜ') + '"]').checked = true;
+  document.getElementById('o-ogrenciler').classList.toggle('gizli', !secerek);
   odevMesaj('');
   ekranGoster('ekran-odev-ver');
-  ogrencileriYukle();
-});
+  window.scrollTo(0, 0);
+  ogrencileriYukle(secerek ? odev.kime : []);
+}
 
 function isoGun(t) {
   return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
 }
 
-function ogrencileriYukle() {
+function ogrencileriYukle(secili) {
+  secili = secili || [];
   var kutu = document.getElementById('o-ogrenciler');
   kutu.innerHTML = '<p class="soluk">Yükleniyor…</p>';
   arkaUc('ogrenciler').then(function (c) {
@@ -615,7 +658,16 @@ function ogrencileriYukle() {
     c.ogrenciler.forEach(function (s) {
       var l = document.createElement('label');
       l.className = 'satir';
-      l.innerHTML = '<input type="checkbox" value="' + guvenli(s.gmail) + '"> ' + guvenli(s.ad);
+      l.innerHTML = '<input type="checkbox" value="' + guvenli(s.gmail) + '"' +
+        (secili.indexOf(s.gmail) !== -1 ? ' checked' : '') + '> ' + guvenli(s.ad);
+      kutu.appendChild(l);
+    });
+    // Ödeve atanmış ama artık kapalı olan öğrenci de listede kalsın (işaretli).
+    secili.forEach(function (g) {
+      if (c.ogrenciler.some(function (s) { return s.gmail === g; })) return;
+      var l = document.createElement('label');
+      l.className = 'satir';
+      l.innerHTML = '<input type="checkbox" value="' + guvenli(g) + '" checked> ' + guvenli(g) + ' <small class="soluk">(kapalı)</small>';
       kutu.appendChild(l);
     });
   });
@@ -644,16 +696,19 @@ document.getElementById('odev-formu').addEventListener('submit', function (olay)
   if (veri.kime !== 'TÜMÜ' && !veri.kime.length) return odevMesaj('En az bir öğrenci seçin.');
 
   var dugme = document.getElementById('o-gonder');
+  var yazi = dugme.textContent;
   dugme.disabled = true;
-  dugme.textContent = 'Gönderiliyor…';
-  arkaUc('odevVer', veri).then(function (c) {
+  dugme.textContent = duzenlenenOdev ? 'Kaydediliyor…' : 'Gönderiliyor…';
+  if (duzenlenenOdev) veri.no = duzenlenenOdev.no;
+  arkaUc(duzenlenenOdev ? 'odevGuncelle' : 'odevVer', veri).then(function (c) {
     if (!c.tamam) { odevMesaj(c.hata); return; }
+    duzenlenenOdev = null;
     ekranaGit('ekran-odevler');
   }).catch(function () {
     odevMesaj('Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.');
   }).then(function () {
     dugme.disabled = false;
-    dugme.textContent = 'Ödevi gönder';
+    dugme.textContent = yazi;
   });
 });
 
@@ -1345,7 +1400,93 @@ function detayiCiz(d, kutu) {
     });
     kart.appendChild(d1);
     kart.appendChild(fotoKutu);
+    if (benim && benim.rol === 'ogretmen') kayitYonetimi(kart, k);
     kutu.appendChild(kart);
+  });
+}
+
+// ─────────── ÖĞRETMEN: SORU KAYDINI DÜZENLE / SİL ───────────
+
+function detayiYenile() {
+  if (acikOgrenci) detayiAc(acikOgrenci.gmail, acikOgrenci.ad, detayGeri);
+}
+
+function kayitYonetimi(kart, k) {
+  var dugmeler = document.createElement('div');
+  dugmeler.className = 'dugme-satir';
+  var duz = kucukDugme('✏️ Düzenle', 'ikincil');
+  var sil = kucukDugme('Sil', 'tehlike');
+  var mesaj = document.createElement('p');
+  mesaj.className = 'mesaj';
+  dugmeler.appendChild(duz);
+  dugmeler.appendChild(sil);
+  kart.appendChild(dugmeler);
+  kart.appendChild(mesaj);
+
+  emin(sil, 'Sil', function () {
+    sil.disabled = true;
+    sil.textContent = 'Siliniyor…';
+    arkaUc('kayitSil', { no: k.no, onay: 'SİL' }).then(function (c) {
+      if (!c.tamam) { sil.disabled = false; sil.textContent = 'Sil'; mesaj.textContent = c.hata; return; }
+      detayiYenile();
+    }).catch(function () { sil.disabled = false; sil.textContent = 'Sil'; mesaj.textContent = 'Bağlantı kurulamadı.'; });
+  });
+
+  duz.addEventListener('click', function () {
+    dugmeler.classList.add('gizli');
+    var form = document.createElement('form');
+    form.className = 'form kayit-duzenle';
+    form.noValidate = true;
+    var dersSecenek = DERSLER.map(function (x) {
+      return '<option' + (x === k.dersAd ? ' selected' : '') + '>' + x + '</option>';
+    }).join('');
+    form.innerHTML =
+      '<label>Kaynak kitap<input name="kaynak" maxlength="100" autocomplete="off"></label>' +
+      '<label>Ders<select name="dersAd"><option value="">Ders seç…</option>' + dersSecenek + '</select></label>' +
+      '<label>Konu<input name="konu" maxlength="100" autocomplete="off"></label>' +
+      '<label>Öğrencinin cevapları <small class="soluk">(boş için - ya da 0)</small>' +
+      '<input name="cevaplar" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+      '<label>Cevap anahtarı<input name="anahtar" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+      '<p class="soluk kucuk sayac"></p>' +
+      '<p class="mesaj"></p>' +
+      '<div class="dugme-satir iki"><button type="button" class="kucuk-dugme ikincil vazgec">Vazgeç</button>' +
+      '<button type="submit" class="kucuk-dugme">Kaydet</button></div>';
+    var el = form.elements;
+    el.kaynak.value = k.kaynak;
+    el.konu.value = k.konu || '';
+    el.cevaplar.value = k.cevaplar || '';
+    el.anahtar.value = k.anahtar || '';
+    var sayac = form.querySelector('.sayac');
+    function say() {
+      var c = el.cevaplar.value.replace(/\s/g, '').length, a = el.anahtar.value.replace(/\s/g, '').length;
+      sayac.textContent = c + ' cevap · ' + a + ' anahtar' + (c !== a ? ' — sayılar eşit olmalı' : '') +
+        '. Doğru/yanlış ve yüzde yeniden hesaplanır.';
+    }
+    el.cevaplar.addEventListener('input', say);
+    el.anahtar.addEventListener('input', say);
+    say();
+    form.querySelector('.vazgec').addEventListener('click', function () {
+      form.remove();
+      dugmeler.classList.remove('gizli');
+    });
+    form.addEventListener('submit', function (olay) {
+      olay.preventDefault();
+      var fMesaj = form.querySelector('.mesaj');
+      var veri = { no: k.no, kaynak: el.kaynak.value.trim(), dersAd: el.dersAd.value, konu: el.konu.value.trim(),
+                   cevaplar: el.cevaplar.value.trim(), anahtar: el.anahtar.value.trim() };
+      if (!veri.kaynak) { fMesaj.textContent = 'Kaynak kitabı yazın.'; return; }
+      if (!veri.dersAd) { fMesaj.textContent = 'Dersi seçin.'; return; }
+      if (!veri.konu) { fMesaj.textContent = 'Konuyu yazın.'; return; }
+      var kaydet = form.querySelector('button[type="submit"]');
+      kaydet.disabled = true;
+      kaydet.textContent = 'Kaydediliyor…';
+      arkaUc('kayitGuncelle', veri).then(function (c) {
+        if (!c.tamam) { fMesaj.textContent = c.hata; kaydet.disabled = false; kaydet.textContent = 'Kaydet'; return; }
+        detayiYenile();
+      }).catch(function () { fMesaj.textContent = 'Bağlantı kurulamadı.'; kaydet.disabled = false; kaydet.textContent = 'Kaydet'; });
+    });
+    kart.insertBefore(form, mesaj);
+    el.kaynak.focus();
   });
 }
 

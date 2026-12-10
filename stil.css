@@ -422,3 +422,11 @@ body.panolu .geri[data-git="ekran-ogretmen"] { display: none; }
 .ust-dugmeler { flex-shrink: 0; }
 .ust-dugmeler .kucuk-dugme { white-space: nowrap; }
 .kart.uyari-bant { display: block; line-height: 1.5; }
+
+/* Öğretmen: ödev ve soru kaydı düzenle / sil */
+.kart.odev .dugme-satir, .kart > .dugme-satir { margin-top: 10px; }
+.kayit-duzenle { margin-top: 12px; gap: 10px; }
+.kayit-duzenle input, .kayit-duzenle select { background: #ffffff14; padding: 10px 12px; }
+.kayit-duzenle input[name="cevaplar"], .kayit-duzenle input[name="anahtar"] {
+  text-transform: uppercase; letter-spacing: 2px; font-family: ui-monospace, Consolas, monospace;
+}
