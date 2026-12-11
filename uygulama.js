@@ -126,13 +126,13 @@ document.querySelectorAll('[data-git]').forEach(function (d) {
 // Ekranı açar ve o ekranın güncel verisini yükler.
 function ekranaGit(id) {
   ekranGoster(id);
-  if (id === 'ekran-ogrenci') { bugunuYukle(); odevleriYukle(); kaynaklariYukle(); }
+  if (id === 'ekran-ogrenci') { yenilikleriGoster('yenilik-ogrenci', 'ogrenci'); bugunuYukle(); odevleriYukle(); kaynaklariYukle(); }
   if (id === 'ekran-odevlerim') odevleriYukle();
   if (id === 'ekran-gecmis') gecmisiYukle();
   if (id === 'ekran-denemeler') denemeleriYukle();
   if (id === 'ekran-kitaplar') kitaplariYukle();
   if (id === 'ekran-rapor') raporSecenekleriYukle();
-  if (id === 'ekran-ogretmen') { paneliYukle(); ogretmenOdevleriYukle(); }
+  if (id === 'ekran-ogretmen') { yenilikleriGoster('yenilik-ogretmen', 'ogretmen'); paneliYukle(); ogretmenOdevleriYukle(); }
   if (id === 'ekran-sinif') { sinifiCiz(); paneliYukle().then(sinifiCiz); }
   if (id === 'ekran-siniflar' || id === 'ekran-o-kitaplar' || id === 'ekran-o-denemeler' || id === 'ekran-onaylar') paneliYukle();
   if (id === 'ekran-odevler') ogretmenOdevleriYukle();
@@ -2566,3 +2566,32 @@ document.getElementById('r-excel').addEventListener('click', function () {
   }).catch(function () { yaz('r-mesaj', 'Bağlantı kurulamadı.'); })
     .then(function () { dugme.disabled = false; dugme.textContent = '⬇️ Excel'; });
 });
+
+// "Yeni eklenen özellikler": liste yenilikler.js'te. Eklendikten 7 gün sonra düşer,
+// role uyanların en yeni 5 tanesi görünür; hiç yoksa bölüm gizlenir.
+var YENILIK_GUN = 7, YENILIK_EN_FAZLA = 5;
+function gunAnahtari(t) { return t.getFullYear() * 10000 + (t.getMonth() + 1) * 100 + t.getDate(); }
+function yenilikSec(liste, rol, bugun) {
+  var b = bugun || new Date();
+  var sinir = gunAnahtari(new Date(b.getFullYear(), b.getMonth(), b.getDate() - YENILIK_GUN + 1));
+  var bugunA = gunAnahtari(b);
+  return (liste || []).filter(function (y) {
+    var p = String(y.tarih || '').split('-');
+    if (p.length !== 3) return false;
+    var a = (+p[0]) * 10000 + (+p[1]) * 100 + (+p[2]);
+    return a >= sinir && a <= bugunA && (y.kim === 'herkes' || y.kim === rol);
+  }).map(function (y, i) { return { y: y, i: i }; }).sort(function (x, z) {
+    return x.y.tarih < z.y.tarih ? 1 : x.y.tarih > z.y.tarih ? -1 : x.i - z.i;
+  }).slice(0, YENILIK_EN_FAZLA).map(function (x) { return x.y; });
+}
+function yenilikleriGoster(kutuId, rol) {
+  var kutu = document.getElementById(kutuId);
+  if (!kutu) return;
+  var secilen = yenilikSec(typeof YENILIKLER === 'undefined' ? [] : YENILIKLER, rol);
+  kutu.classList.toggle('gizli', !secilen.length);
+  kutu.querySelector('.yenilik-liste').innerHTML = secilen.map(function (y) {
+    var p = y.tarih.split('-');
+    return '<div class="yenilik"><span class="yenilik-tarih">' + guvenli(p[2] + '.' + p[1]) + '</span>' +
+      '<div><b>' + guvenli(y.baslik) + '</b><small class="soluk">' + guvenli(y.metin) + '</small></div></div>';
+  }).join('');
+}

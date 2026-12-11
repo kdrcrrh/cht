@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261211">
+  <link rel="stylesheet" href="stil.css?v=20261211b">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -151,6 +151,10 @@
       <span class="soluk">Gör →</span>
     </button>
     <button class="ana-dugme" id="soru-ekle-ac">+ Soru ekle</button>
+    <section class="kart yenilikler gizli" id="yenilik-ogrenci">
+      <div class="widget-ust"><h3>✨ Yeni eklenen özellikler</h3><small class="soluk">son 7 gün</small></div>
+      <div class="yenilik-liste"></div>
+    </section>
   </main>
 
   <!-- 5) ÖDEVLERİM -->
@@ -357,6 +361,10 @@
       <div class="kart kpi"><small class="soluk">7 gün doğruluk</small><p class="buyuk neon" id="k-hafta-yuzde">–</p></div>
       <div class="kart kpi"><small class="soluk">Uyarı alan öğrenci</small><p class="buyuk eksik" id="k-uyari">0</p></div>
       <div class="kart kpi"><small class="soluk">Şu an okunan kitap</small><p class="buyuk" id="k-kitap">0</p></div>
+    </section>
+    <section class="kart yenilikler gizli" id="yenilik-ogretmen">
+      <div class="widget-ust"><h3>✨ Yeni eklenen özellikler</h3><small class="soluk">son 7 gün</small></div>
+      <div class="yenilik-liste"></div>
     </section>
     <section class="pano-izgara">
       <div class="kart widget genis">
@@ -662,6 +670,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
-  <script src="uygulama.js"></script>
+  <script src="yenilikler.js?v=20261211b"></script>
+  <script src="uygulama.js?v=20261211b"></script>
 </body>
 </html>

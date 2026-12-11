@@ -1,0 +1,30 @@
+// CERRAH HOCA TAKİPTE – YENİ EKLENEN ÖZELLİKLER
+// Ana sayfadaki "Yeni eklenen özellikler" bölümü bu listeden dolar.
+//
+// Yeni özellik eklemek: listenin EN ÜSTÜNE bir satır ekle.
+//   tarih : eklendiği gün, 'YYYY-AA-GG'
+//   baslik: kısa ad
+//   metin : bir cümlelik açıklama
+//   kim   : 'herkes' | 'ogrenci' | 'ogretmen' (kimin ana sayfasında görünsün)
+//
+// Kurallar kendiliğinden işler: eklendikten 7 gün sonra listeden düşer,
+// her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
+// Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
+var YENILIKLER = [
+  { tarih: '2026-12-11', kim: 'herkes', baslik: 'Teste 4 sayfaya kadar fotoğraf',
+    metin: 'Soru eklerken testin fotoğrafı arkalı önlü 2 yaprak, yani 4 sayfaya kadar yüklenebiliyor; cevap anahtarı 1 sayfa.' },
+  { tarih: '2026-12-11', kim: 'herkes', baslik: 'Giriş ekranında güvenceler',
+    metin: 'Giriş ekranında verilerin nasıl korunduğu ve KVKK ile örtüşen uygulamalar anlatılıyor.' },
+  { tarih: '2026-12-10', kim: 'ogretmen', baslik: 'Daha isabetli uyarılar',
+    metin: 'Pano artık yalnız 7 gündür soru girmeyen öğrenciyi uyarı listesine alıyor.' },
+  { tarih: '2026-12-10', kim: 'ogretmen', baslik: 'Ödev ve soru kaydı düzenleme',
+    metin: 'Verilen ödevleri ve öğrencilerin soru kayıtlarını düzenleyebilir ya da silebilirsiniz.' },
+  { tarih: '2026-12-08', kim: 'ogretmen', baslik: 'Bölümlü öğretmen panosu',
+    metin: 'Yan menü, özet kutuları, haftalık grafik, uyarılar, kitaplar, denemeler ve onaylar tek panoda.' },
+  { tarih: '2026-12-08', kim: 'ogrenci', baslik: 'Kitaplığım',
+    metin: 'Okuduğun kitapları ve kaçıncı sayfada olduğunu alt menüdeki Kitaplar bölümünden takip et.' },
+  { tarih: '2026-12-08', kim: 'ogrenci', baslik: 'Deneme takibi ve günlük hedef',
+    metin: 'Deneme netlerini kaydet; günlük soru hedefi koy, kesintisiz çalıştığın günleri 🔥 seri olarak gör.' },
+  { tarih: '2026-12-08', kim: 'herkes', baslik: 'Şifreyle giriş',
+    metin: 'Şifre belirleyerek başka cihazlarda Google hesabı eklemeden Gmail adresin ve şifrenle girebilirsin.' }
+];

@@ -456,3 +456,11 @@ body.panolu .geri[data-git="ekran-ogretmen"] { display: none; }
 .kvkk li b { color: var(--metin); }
 .kvkk .not { margin: 0 14px 14px; padding: 9px 11px; border-radius: 10px; background: #FF7A9A18; border-left: 3px solid var(--pembe); font-size: 12.5px; color: var(--soluk); }
 .guvenceler .tumu { text-align: center; }
+
+/* Yeni eklenen özellikler */
+.kart.yenilikler { gap: 10px; border: 1px solid #C6F43233; }
+.yenilik-liste { display: flex; flex-direction: column; gap: 6px; }
+.yenilik { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: #ffffff08; }
+.yenilik-tarih { flex: none; font-size: 12px; font-weight: 700; color: var(--zemin); background: var(--neon); border-radius: 8px; padding: 2px 7px; margin-top: 1px; }
+.yenilik b { display: block; font-size: 14px; }
+.yenilik small { display: block; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
