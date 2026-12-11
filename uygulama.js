@@ -192,7 +192,8 @@ function bugunuYukle() {
 
 // ─────────── SORU EKLE ───────────
 
-var fotolar = { test: '', anahtar: '' };   // küçültülmüş fotoğraflar (base64 JPEG)
+var fotolar = { test: [], anahtar: '' };   // küçültülmüş fotoğraflar (base64 JPEG); test en çok 4 sayfa
+var TEST_EN_FAZLA_SAYFA = 4;   // Kod.gs ile aynı
 
 function formMesaj(metin) { yaz('f-mesaj', metin || ''); }
 
@@ -213,8 +214,9 @@ function formuAc(odev) {
   }
   dersSeciminiCiz();
   puanlariSifirla();
-  fotolar = { test: '', anahtar: '' };
-  document.querySelectorAll('.foto-kutu').forEach(function (k) { k.classList.remove('dolu'); });
+  fotolar = { test: [], anahtar: '' };
+  document.getElementById('f-anahtar-foto').closest('.foto-kutu').classList.remove('dolu');
+  testKutulariniCiz();
   sayaciGuncelle();
   formMesaj('');
   ekranGoster('ekran-soru');
@@ -357,8 +359,65 @@ function sayaciGuncelle() {
 }
 
 // Fotoğraf seçilince küçült ve önizlemeyi göster.
-fotoBagla('f-test-foto', 'on-test', 'test');
 fotoBagla('f-anahtar-foto', 'on-anahtar', 'anahtar');
+testKutulariniCiz();
+
+// Test sayfası kutuları: dolu sayfalar + (sınır dolmadıysa) bir boş kutu. Anahtar kutusu en sonda kalır.
+function testKutulariniCiz() {
+  var satir = document.getElementById('f-foto-satir');
+  var anahtarKutu = document.getElementById('f-anahtar-foto').closest('.foto-kutu');
+  satir.querySelectorAll('.test-kutu').forEach(function (k) { k.remove(); });
+  var adet = Math.min(TEST_EN_FAZLA_SAYFA, fotolar.test.length + 1);
+  for (var i = 0; i < adet; i++) satir.insertBefore(testKutusu(i), anahtarKutu);
+}
+
+function testKutusu(i) {
+  var dolu = i < fotolar.test.length;
+  var kutu = document.createElement('label');
+  kutu.className = 'foto-kutu test-kutu' + (dolu ? ' dolu' : '');
+  var girdi = document.createElement('input');
+  girdi.type = 'file'; girdi.accept = 'image/*'; girdi.hidden = true;
+  if (!dolu) girdi.multiple = true;   // boş kutudan birden çok sayfa birden seçilebilir
+  var img = document.createElement('img');
+  img.alt = '';
+  if (dolu) img.src = 'data:image/jpeg;base64,' + fotolar.test[i];
+  var yazi = document.createElement('span');
+  yazi.textContent = '📷 Test ' + (i + 1) + '. sayfa' + (i > 0 && !dolu ? ' (isteğe bağlı)' : '');
+  kutu.appendChild(girdi); kutu.appendChild(img); kutu.appendChild(yazi);
+  if (dolu) {
+    var sil = document.createElement('button');
+    sil.type = 'button'; sil.className = 'foto-sil'; sil.textContent = '✕';
+    sil.setAttribute('aria-label', 'Bu sayfayı kaldır');
+    sil.addEventListener('click', function (olay) {
+      olay.preventDefault(); olay.stopPropagation();
+      fotolar.test.splice(i, 1);
+      testKutulariniCiz();
+    });
+    kutu.appendChild(sil);
+  }
+  girdi.addEventListener('change', function () {
+    var dosyalar = Array.prototype.slice.call(girdi.files || []);
+    if (!dosyalar.length) return;
+    if (dosyalar.some(function (d) { return !/^image\//.test(d.type); })) { formMesaj('Lütfen yalnız fotoğraf seçin.'); return; }
+    var yer = dolu ? 1 : TEST_EN_FAZLA_SAYFA - fotolar.test.length;
+    var fazla = dosyalar.length > yer;
+    dosyalar = dosyalar.slice(0, yer);
+    formMesaj('Fotoğraf hazırlanıyor…');
+    var sira = Promise.resolve(), sonuclar = [];
+    dosyalar.forEach(function (d) {
+      sira = sira.then(function () { return kucult(d); }).then(function (v) { sonuclar.push(v.split(',')[1]); });
+    });
+    sira.then(function () {
+      if (dolu) fotolar.test[i] = sonuclar[0];
+      else fotolar.test = fotolar.test.concat(sonuclar);
+      testKutulariniCiz();
+      formMesaj(fazla ? 'Test için en çok ' + TEST_EN_FAZLA_SAYFA + ' sayfa eklenebilir; fazlası alınmadı.' : '');
+    }).catch(function () {
+      formMesaj('Bu fotoğraf açılamadı, başka bir tane deneyin.');
+    });
+  });
+  return kutu;
+}
 
 function fotoBagla(girdiId, onizlemeId, ad) {
   var girdi = document.getElementById(girdiId);
@@ -412,7 +471,8 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
     ders: document.getElementById('f-ders-sec').value + ' – ' + document.getElementById('f-konu').value.trim(),  // eski arka uç uyumu
     cevaplar: kCevap.value,
     anahtar: kAnahtar.value,
-    testFoto: fotolar.test,
+    testFotolar: fotolar.test.slice(),
+    testFoto: fotolar.test[0] || '',   // eski arka uç uyumu
     anahtarFoto: fotolar.anahtar,
     odevNo: formOdevi ? formOdevi.no : '',
     onay: document.getElementById('f-onay').checked
@@ -422,7 +482,7 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
   if (!veri.konu) return formMesaj('Test konusunu yaz.');
   if (!veri.cevaplar || !veri.anahtar) return formMesaj('Cevaplarınızı ve cevap anahtarını yazın.');
   if (veri.cevaplar.length !== veri.anahtar.length) return formMesaj('Cevaplarınız ile anahtar aynı sayıda olmalı.');
-  if (!veri.testFoto) return formMesaj('Test fotoğrafını ekleyin.');
+  if (!veri.testFoto) return formMesaj('Test fotoğrafını ekleyin (en az 1 sayfa).');
   if (!veri.anahtarFoto) return formMesaj('Cevap anahtarı fotoğrafını ekleyin.');
   if (!veri.onay) return formMesaj('Kaydetmek için fotoğrafların sorumluluğunu kabul eden kutuyu işaretle.');
 
@@ -1399,10 +1459,11 @@ function detayiCiz(d, kutu) {
     d1.textContent = '📷 Fotoğrafları göster';
     d1.addEventListener('click', function () {
       d1.remove();
-      [k.testFoto, k.anahtarFoto].forEach(function (id, i) {
+      var testler = (k.testFotolar && k.testFotolar.length) ? k.testFotolar : [k.testFoto];
+      testler.concat([k.anahtarFoto]).forEach(function (id, i) {
         var kap = document.createElement('div');
         kap.className = 'foto-kutu dolu';
-        kap.innerHTML = '<img alt=""><span>' + (i ? 'Anahtar' : 'Test') + '</span>';
+        kap.innerHTML = '<img alt=""><span>' + (i >= testler.length ? 'Anahtar' : 'Test' + (testler.length > 1 ? ' ' + (i + 1) : '')) + '</span>';
         fotoKutu.appendChild(kap);
         fotoyuYukle(id, kap);
       });
