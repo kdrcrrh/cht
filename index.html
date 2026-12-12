@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261212g">
+  <link rel="stylesheet" href="stil.css?v=20261212h">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -316,6 +316,9 @@
     </header>
     <form id="soru-formu" class="form" novalidate>
       <p id="f-odev" class="odev-serit gizli"></p>
+      <label>Ne zaman çözdün?
+        <select id="f-gun"></select>
+      </label>
       <label id="f-kaynak-sec-kutu">Kaynak kitap
         <select id="f-kaynak-sec"></select>
       </label>
@@ -330,10 +333,14 @@
         <input id="f-konu" maxlength="100" list="f-konu-liste" placeholder="ör. Türev, Paragraf, Kuvvet" autocomplete="off">
         <datalist id="f-konu-liste"></datalist>
       </label>
-      <label>Cevaplarım <small class="soluk">(boş bıraktığın soru için 0 ya da nokta)</small>
+      <div class="cipler" id="f-tur" role="group" aria-label="Soru türü">
+        <button type="button" class="cip secilebilir secili" data-tur="sikli" aria-pressed="true">Şıklı test</button>
+        <button type="button" class="cip secilebilir" data-tur="acik" aria-pressed="false">Açık uçlu (şıksız)</button>
+      </div>
+      <label><span id="f-cevap-baslik">Cevaplarım</span> <small class="soluk" id="f-cevap-not">(boş bıraktığın soru için 0 ya da nokta)</small>
         <input id="f-cevaplar" class="harfler" placeholder="ABD-CE" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </label>
-      <label>Cevap anahtarı
+      <label id="f-anahtar-kutu">Cevap anahtarı
         <input id="f-anahtar" class="harfler" placeholder="ABDCCE" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </label>
       <p id="f-sayac" class="soluk sayac"></p>
@@ -350,7 +357,7 @@
         <label class="foto-kutu">
           <input type="file" accept="image/*" id="f-anahtar-foto" hidden>
           <img id="on-anahtar" alt="">
-          <span>📷 Anahtar fotoğrafı</span>
+          <span id="f-anahtar-foto-yazi">📷 Anahtar fotoğrafı</span>
         </label>
       </div>
 
@@ -370,6 +377,7 @@
     <section class="kart orta">
       <p class="dev neon" id="s-yuzde">%0</p>
       <p class="soluk" id="s-soru">0 soru</p>
+      <p class="soluk kucuk gizli" id="s-gun"></p>
       <div class="cipler orta">
         <span class="cip dogru">Doğru <b id="s-d">0</b></span>
         <span class="cip yanlis">Yanlış <b id="s-y">0</b></span>
@@ -808,7 +816,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
-  <script src="yenilikler.js?v=20261212g"></script>
-  <script src="uygulama.js?v=20261212g"></script>
+  <script src="yenilikler.js?v=20261212h"></script>
+  <script src="uygulama.js?v=20261212h"></script>
 </body>
 </html>

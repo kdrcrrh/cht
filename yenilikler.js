@@ -11,6 +11,10 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-12', kim: 'herkes', baslik: 'Geçmiş günü girme',
+    metin: 'Soru eklerken “Ne zaman çözdün?” bölümünden en çok 3 gün öncesi seçilebilir; sorular o güne yazılır.' },
+  { tarih: '2026-12-12', kim: 'herkes', baslik: 'Açık uçlu sorular',
+    metin: 'Şıkkı olmayan testlerde “Açık uçlu” seçilip doğrular D, yanlışlar Y, boşlar 0 ile yazılır; cevap anahtarı gerekmez.' },
   { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Daha kolay Genel bakış',
     metin: 'Telefonda bütün bölümler tek bakışta görünür, uyarılar öne alındı; onay bekleyen kitaplar artık ana sayfada ve menüde de yazar.' },
   { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Sınıf sınıf açılış',

@@ -233,6 +233,8 @@ function formuAc(odev) {
     document.getElementById('f-konu').value = 'Ödev s. ' + odev.sayfalar;
   }
   dersSeciminiCiz();
+  gunSeciminiCiz();
+  soruTuruSec(false);
   puanlariSifirla();
   fotolar = { test: [], anahtar: '' };
   document.getElementById('f-anahtar-foto').closest('.foto-kutu').classList.remove('dolu');
@@ -241,6 +243,40 @@ function formuAc(odev) {
   formMesaj('');
   ekranGoster('ekran-soru');
 }
+
+// Testin çözüldüğü gün: bugün ya da en çok 3 gün öncesi. "Bugün" boş değer gönderir (şimdi yazılır).
+var GERIYE_GUN = 3;   // Kod.gs ile aynı
+function gunSeciminiCiz() {
+  var html = '<option value="">Bugün</option>';
+  for (var i = 1; i <= GERIYE_GUN; i++) {
+    var t = new Date(Date.now() - i * 864e5);
+    var iso = t.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });   // yyyy-AA-GG
+    var ad = t.toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'long' });
+    html += '<option value="' + iso + '">' + (i === 1 ? 'Dün · ' : i + ' gün önce · ') + ad + '</option>';
+  }
+  document.getElementById('f-gun').innerHTML = html;
+}
+
+// Açık uçlu testte şık ve anahtar yok: öğrenci her soruya D (doğru), Y (yanlış) ya da boş yazar.
+var acikUclu = false;
+function soruTuruSec(acik) {
+  if (acik !== acikUclu) { kCevap.value = ''; kAnahtar.value = ''; }
+  acikUclu = acik;
+  document.querySelectorAll('#f-tur [data-tur]').forEach(function (d) {
+    var secili = (d.dataset.tur === 'acik') === acik;
+    d.classList.toggle('secili', secili);
+    d.setAttribute('aria-pressed', secili);
+  });
+  yaz('f-cevap-baslik', acik ? 'Sonuçlarım' : 'Cevaplarım');
+  yaz('f-cevap-not', acik ? '(sırayla: doğru D, yanlış Y, boş 0 ya da nokta)' : '(boş bıraktığın soru için 0 ya da nokta)');
+  kCevap.placeholder = acik ? 'DDYD-D' : 'ABD-CE';
+  document.getElementById('f-anahtar-kutu').classList.toggle('gizli', acik);
+  yaz('f-anahtar-foto-yazi', '📷 Anahtar fotoğrafı' + (acik ? ' (isteğe bağlı)' : ''));
+  sayaciGuncelle();
+}
+document.querySelectorAll('#f-tur [data-tur]').forEach(function (d) {
+  d.addEventListener('click', function () { soruTuruSec(d.dataset.tur === 'acik'); });
+});
 
 // ─────────── KAYNAK KİTAP HAFIZASI ───────────
 // Öğrencinin daha önce girdiği kaynaklar açılır listede gelir. Yeni yazılan ad listedekine
@@ -358,7 +394,7 @@ document.getElementById('f-kaynak').addEventListener('input', kaynakKontrol);
 // (Türkçe klavyede "ı/i" vb. yanlışlıkla girilirse silinir.)
 function harfleriTemizle(kutu, bosOlabilir) {
   var m = kutu.value.toLocaleUpperCase('en');
-  if (bosOlabilir) m = m.replace(/[0.,]/g, '-').replace(/[^A-E-]/g, '');
+  if (bosOlabilir) m = m.replace(/[0.,]/g, '-').replace(acikUclu ? /[^DY-]/g : /[^A-E-]/g, '');
   else m = m.replace(/[^A-E]/g, '');
   kutu.value = m;
 }
@@ -374,6 +410,12 @@ function sayaciGuncelle() {
   s.className = 'soluk sayac';
   formMesaj('');
   if (!a && !b) { s.textContent = ''; return; }
+  if (acikUclu) {
+    var d = kCevap.value.split('D').length - 1, y = kCevap.value.split('Y').length - 1;
+    s.textContent = '✓ ' + a + ' soru: ' + d + ' doğru, ' + y + ' yanlış, ' + (a - d - y) + ' boş';
+    s.classList.add('iyi');
+    return;
+  }
   if (a === b) { s.textContent = '✓ ' + a + ' soru'; s.classList.add('iyi'); }
   else { s.textContent = 'Cevaplarım ' + a + ' · Anahtar ' + b + ' (eşit olmalı)'; s.classList.add('hata'); }
 }
@@ -489,8 +531,10 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
     konu: document.getElementById('f-konu').value.trim(),
     puan: puanlariOku(),
     ders: document.getElementById('f-ders-sec').value + ' – ' + document.getElementById('f-konu').value.trim(),  // eski arka uç uyumu
+    gun: document.getElementById('f-gun').value,
+    acikUclu: acikUclu,
     cevaplar: kCevap.value,
-    anahtar: kAnahtar.value,
+    anahtar: acikUclu ? '' : kAnahtar.value,
     testFotolar: fotolar.test.slice(),
     testFoto: fotolar.test[0] || '',   // eski arka uç uyumu
     anahtarFoto: fotolar.anahtar,
@@ -500,10 +544,11 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
   if (!veri.kaynak) return formMesaj('Kaynak kitabı seç ya da yeni kaynak ekle.');
   if (!veri.dersAd) return formMesaj('Dersi seç.');
   if (!veri.konu) return formMesaj('Test konusunu yaz.');
-  if (!veri.cevaplar || !veri.anahtar) return formMesaj('Cevaplarınızı ve cevap anahtarını yazın.');
-  if (veri.cevaplar.length !== veri.anahtar.length) return formMesaj('Cevaplarınız ile anahtar aynı sayıda olmalı.');
+  if (acikUclu && !veri.cevaplar) return formMesaj('Her soru için D (doğru), Y (yanlış) ya da boşsa 0 yaz.');
+  if (!acikUclu && (!veri.cevaplar || !veri.anahtar)) return formMesaj('Cevaplarınızı ve cevap anahtarını yazın.');
+  if (!acikUclu && veri.cevaplar.length !== veri.anahtar.length) return formMesaj('Cevaplarınız ile anahtar aynı sayıda olmalı.');
   if (!veri.testFoto) return formMesaj('Test fotoğrafını ekleyin (en az 1 sayfa).');
-  if (!veri.anahtarFoto) return formMesaj('Cevap anahtarı fotoğrafını ekleyin.');
+  if (!acikUclu && !veri.anahtarFoto) return formMesaj('Cevap anahtarı fotoğrafını ekleyin.');
   if (!veri.onay) return formMesaj('Kaydetmek için fotoğrafların sorumluluğunu kabul eden kutuyu işaretle.');
 
   if (!tokenTaze() && sifreOturumu()) {
@@ -540,6 +585,8 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
 function sonucuGoster(s) {
   yaz('s-yuzde', '%' + s.yuzde);
   yaz('s-soru', s.soru + ' soru');
+  yaz('s-gun', s.gun ? s.gun + ' gününe yazıldı' : '');
+  document.getElementById('s-gun').classList.toggle('gizli', !s.gun);
   yaz('s-d', s.dogru);
   yaz('s-y', s.yanlis);
   yaz('s-b', s.bos);
@@ -2030,8 +2077,8 @@ function detayiCiz(d, kutu) {
     kart.className = 'kart';
     kart.innerHTML =
       '<div class="odev-ust"><b>' + guvenli(k.kaynak) + '</b><b class="neon">%' + k.yuzde + '</b></div>' +
-      '<p class="soluk">' + guvenli(k.ders) + (k.odevNo ? ' · <span class="neon">Ödev</span>' : '') + '</p>' +
-      '<p class="soluk kucuk">' + k.tarih + '</p>' +
+      '<p class="soluk">' + guvenli(k.ders) + (k.odevNo ? ' · <span class="neon">Ödev</span>' : '') + (k.acikUclu ? ' · Açık uçlu' : '') + '</p>' +
+      '<p class="soluk kucuk">' + k.tarih + (k.sonradan ? ' · sonradan girildi: ' + k.sonradan : '') + '</p>' +
       '<div class="cipler"><span class="cip">' + k.soru + ' soru</span>' +
       '<span class="cip dogru">D <b>' + k.dogru + '</b></span>' +
       '<span class="cip yanlis">Y <b>' + k.yanlis + '</b></span>' +
@@ -2045,7 +2092,7 @@ function detayiCiz(d, kutu) {
     d1.addEventListener('click', function () {
       d1.remove();
       var testler = (k.testFotolar && k.testFotolar.length) ? k.testFotolar : [k.testFoto];
-      testler.concat([k.anahtarFoto]).forEach(function (id, i) {
+      testler.concat(k.acikUclu && !k.anahtarFoto ? [] : [k.anahtarFoto]).forEach(function (id, i) {
         var kap = document.createElement('div');
         kap.className = 'foto-kutu dolu';
         kap.innerHTML = '<img alt=""><span>' + (i >= testler.length ? 'Anahtar' : 'Test' + (testler.length > 1 ? ' ' + (i + 1) : '')) + '</span>';
@@ -2099,9 +2146,9 @@ function kayitYonetimi(kart, k) {
       '<label>Kaynak kitap<input name="kaynak" maxlength="100" autocomplete="off"></label>' +
       '<label>Ders<select name="dersAd"><option value="">Ders seç…</option>' + dersSecenek + '</select></label>' +
       '<label>Konu<input name="konu" maxlength="100" autocomplete="off"></label>' +
-      '<label>Öğrencinin cevapları <small class="soluk">(boş için - ya da 0)</small>' +
+      '<label>' + (k.acikUclu ? 'Sonuçlar <small class="soluk">(doğru D, yanlış Y, boş için - ya da 0)</small>' : 'Öğrencinin cevapları <small class="soluk">(boş için - ya da 0)</small>') +
       '<input name="cevaplar" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
-      '<label>Cevap anahtarı<input name="anahtar" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+      '<label' + (k.acikUclu ? ' class="gizli"' : '') + '>Cevap anahtarı<input name="anahtar" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
       '<p class="soluk kucuk sayac"></p>' +
       '<p class="mesaj"></p>' +
       '<div class="dugme-satir iki"><button type="button" class="kucuk-dugme ikincil vazgec">Vazgeç</button>' +
@@ -2114,7 +2161,7 @@ function kayitYonetimi(kart, k) {
     var sayac = form.querySelector('.sayac');
     function say() {
       var c = el.cevaplar.value.replace(/\s/g, '').length, a = el.anahtar.value.replace(/\s/g, '').length;
-      sayac.textContent = c + ' cevap · ' + a + ' anahtar' + (c !== a ? ' — sayılar eşit olmalı' : '') +
+      sayac.textContent = (k.acikUclu ? c + ' soru' : c + ' cevap · ' + a + ' anahtar' + (c !== a ? ' — sayılar eşit olmalı' : '')) +
         '. Doğru/yanlış ve yüzde yeniden hesaplanır.';
     }
     el.cevaplar.addEventListener('input', say);
@@ -2127,7 +2174,7 @@ function kayitYonetimi(kart, k) {
     form.addEventListener('submit', function (olay) {
       olay.preventDefault();
       var fMesaj = form.querySelector('.mesaj');
-      var veri = { no: k.no, kaynak: el.kaynak.value.trim(), dersAd: el.dersAd.value, konu: el.konu.value.trim(),
+      var veri = { no: k.no, acikUclu: !!k.acikUclu, kaynak: el.kaynak.value.trim(), dersAd: el.dersAd.value, konu: el.konu.value.trim(),
                    cevaplar: el.cevaplar.value.trim(), anahtar: el.anahtar.value.trim() };
       if (!veri.kaynak) { fMesaj.textContent = 'Kaynak kitabı yazın.'; return; }
       if (!veri.dersAd) { fMesaj.textContent = 'Dersi seçin.'; return; }
