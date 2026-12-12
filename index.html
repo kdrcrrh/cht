@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261212d">
+  <link rel="stylesheet" href="stil.css?v=20261212e">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -62,7 +62,7 @@
       <button class="cikis" data-cikis>Çıkış</button>
     </header>
     <p class="soluk">Giriş yaptığın Gmail: <b id="k-gmail">—</b></p>
-    <p class="soluk kucuk">Okul numaranı ve adını okul listesindeki gibi yaz. Bilgilerin listeyle uyuşursa adın listeden otomatik alınır ve hemen başlarsın; uyuşmazsa kaydın öğretmen onayına gider.</p>
+    <p class="soluk kucuk">Okul numaranı, adını ve soyadını yaz. Bilgilerin okul listesiyle uyuşursa adın listedeki yazımıyla alınır ve hemen başlarsın; uyuşmazsa kaydın öğretmen onayına gider.</p>
     <form id="kayit-formu" class="form" novalidate>
       <label>Okul numaran
         <input id="k-no" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="ör. 125">
@@ -461,10 +461,12 @@
       <button type="button" class="cikis" id="p-e-vazgec">Vazgeç</button>
     </form>
     <div class="arac-satir">
-      <input id="ol-ara" type="search" placeholder="Ad, Gmail ya da sınıf ara…" autocomplete="off">
+      <input id="ol-ara" type="search" placeholder="Ad, okul no, Gmail ya da sınıf ara…" autocomplete="off">
       <select id="ol-sinif"><option value="">Tüm sınıflar</option></select>
       <select id="ol-durum">
         <option value="">Herkes</option>
+        <option value="aktif">Aktif (kaydolanlar)</option>
+        <option value="gelmedi">Pasif (henüz gelmeyenler)</option>
         <option value="uyari">Uyarı alanlar</option>
         <option value="bugun">Bugün kayıt girenler</option>
         <option value="kapali">Kapalı hesaplar</option>
@@ -773,7 +775,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
-  <script src="yenilikler.js?v=20261212d"></script>
-  <script src="uygulama.js?v=20261212d"></script>
+  <script src="yenilikler.js?v=20261212e"></script>
+  <script src="uygulama.js?v=20261212e"></script>
 </body>
 </html>

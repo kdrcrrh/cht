@@ -11,6 +11,8 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Tüm sınıf listeleri',
+    metin: 'Bütün sınıflar Öğrenciler bölümünde; henüz kaydolmayanlar “Pasif” görünür, kaydolunca listedeki adıyla kendiliğinden aktif olur.' },
   { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Kitap onayı',
     metin: 'Öğrencinin eklediği kitap bir kez onayınıza gelir; Kitaplar bölümünden “Uygun” ya da “Uygun değil” deyin, karar tüm sınıflar için geçerli olur.' },
   { tarih: '2026-12-12', kim: 'ogrenci', baslik: 'Kitap onayı',

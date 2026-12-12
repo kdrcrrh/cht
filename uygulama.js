@@ -1147,8 +1147,8 @@ function paneliCiz() {
   yaz('k-kitap', (p.kitaplar || []).filter(function (k) { return k.durum === 'Okuyor'; }).length);
   bekleyenleriCiz(p.bekleyenler || []);
   sonIslemleriCiz(p.ogrenciler);
-  siniflariCiz(p.ogrenciler, 'p-siniflar');
-  siniflariCiz(p.ogrenciler, 'o-sinif-kutular');
+  siniflariCiz('p-siniflar');
+  siniflariCiz('o-sinif-kutular');
   okulGrafigiCiz(hafta);
   uyarilariCiz(acik);
   kitapWidgetCiz(p.kitaplar || []);
@@ -1287,7 +1287,7 @@ function denemeListesiCiz() {
 });
 function ogrenciListesiCiz() {
   if (!panelVerisi) return;
-  var hepsi = panelVerisi.ogrenciler;
+  var hepsi = listedekiler();
   // sınıf seçeneklerini tazele (seçili olanı koru)
   var sec = document.getElementById('ol-sinif');
   var secili = sec.value;
@@ -1300,13 +1300,16 @@ function ogrenciListesiCiz() {
   var durum = document.getElementById('ol-durum').value;
   var liste = hepsi.filter(function (s) {
     if (secili && sinifAdi(s) !== secili) return false;
+    if (durum === 'aktif' && (s.gelmedi || s.kapali)) return false;
+    if (durum === 'gelmedi' && !s.gelmedi) return false;
     if (durum === 'uyari' && !(s.uyari && !s.kapali)) return false;
     if (durum === 'bugun' && !s.bugunKayit) return false;
     if (durum === 'kapali' && !s.kapali) return false;
-    if (ara && (s.ad + ' ' + s.gmail + ' ' + (s.sinif || '')).toLocaleLowerCase('tr').indexOf(ara) === -1) return false;
+    if (ara && (s.ad + ' ' + s.gmail + ' ' + (s.sinif || '') + ' ' + (s.no || '')).toLocaleLowerCase('tr').indexOf(ara) === -1) return false;
     return true;
   });
-  yaz('ol-sayi', liste.length + ' / ' + hepsi.length + ' öğrenci');
+  var aktif = liste.filter(function (s) { return !s.gelmedi; }).length;
+  yaz('ol-sayi', liste.length + ' öğrenci · ' + aktif + ' kayıtlı · ' + (liste.length - aktif) + ' henüz gelmedi');
   var kutu = document.getElementById('ol-liste');
   kutu.innerHTML = '';
   liste.forEach(function (s) { kutu.appendChild(ogrenciSatiri(s, 'ekran-siniflar')); });
@@ -1496,8 +1499,39 @@ function sinifSirasi(a, b) {
   return (parseInt(x[0], 10) || 99) - (parseInt(y[0], 10) || 99) || a.localeCompare(b, 'tr');
 }
 
+// Kayıtlı öğrenciler + okul listesinde olup henüz kaydolmayanlar (pasif, en altta, ada göre).
+// Arka uç listeyi göndermezse yalnız kayıtlılar.
+function listedekiler() {
+  var pasif = (panelVerisi.gelmeyenler || []).map(function (s) {
+    return { ad: s.ad, no: s.no, sinif: s.sinif, gmail: '', gelmedi: true, bekliyor: s.bekliyor };
+  }).sort(function (a, b) { return sinifSirasi(a.sinif, b.sinif) || a.ad.localeCompare(b.ad, 'tr'); });
+  return panelVerisi.ogrenciler.concat(pasif);
+}
+
+// Pasif öğrenci satırı: dokununca Gmail'i yazılıp eklenebilir; üyeliği bekliyorsa Onaylar'a gider.
+function pasifSatiri(s) {
+  var satir = document.createElement('button');
+  satir.type = 'button';
+  satir.className = 'kart ogrenci-satir pasif';
+  satir.innerHTML = '<span class="nokta kapali"></span>' +
+    '<span class="og-ad"><b>' + guvenli(s.ad) + '</b><small class="soluk">' + guvenli(s.sinif + ' · No ' + s.no) + '</small></span>' +
+    '<span class="pasif-etiket">' + (s.bekliyor ? 'Onay bekliyor' : 'Pasif') + '</span>';
+  satir.addEventListener('click', function () {
+    if (s.bekliyor) return ekranaGit('ekran-onaylar');
+    ekranaGit('ekran-siniflar');
+    document.getElementById('p-ekle-ac').click();
+    document.getElementById('p-e-ad').value = s.ad;
+    document.getElementById('p-e-no').value = s.no;
+    document.getElementById('p-e-sinif').value = s.sinif;
+    yaz('p-e-mesaj', 'Henüz kaydolmadı. Kendisi kaydolunca burada aktif olur; beklemeden eklemek istersen Gmail adresini yaz.');
+    window.scrollTo(0, 0);
+  });
+  return satir;
+}
+
 // Öğrenci satırı (panel ve sınıf ekranında ortak). ek: alt satıra eklenecek bilgi
 function ogrenciSatiri(s, geri, ek) {
+  if (s.gelmedi) return pasifSatiri(s);
   var satir = document.createElement('button');
   satir.className = 'kart ogrenci-satir';
   if (s.kapali) satir.className += ' kapali';
@@ -1544,8 +1578,9 @@ function kisaZaman(ms) {
   return ('0' + t.getDate()).slice(-2) + '.' + ('0' + (t.getMonth() + 1)).slice(-2) + ' ' + saat;
 }
 
-// Sınıf kutuları: öğrenci sayısı, bugün kayıt giren, uyarılı öğrenci.
-function siniflariCiz(ogrenciler, kutuId) {
+// Sınıf kutuları: kaydolan / mevcut, bugün kayıt giren, uyarılı öğrenci.
+function siniflariCiz(kutuId) {
+  var ogrenciler = listedekiler();
   var kutu = document.getElementById(kutuId);
   var gruplar = {};
   ogrenciler.forEach(function (s) { (gruplar[sinifAdi(s)] = gruplar[sinifAdi(s)] || []).push(s); });
@@ -1553,33 +1588,41 @@ function siniflariCiz(ogrenciler, kutuId) {
   kutu.innerHTML = '';
   adlar.forEach(function (ad) {
     var g = gruplar[ad];
-    var acik = g.filter(function (s) { return !s.kapali; });
+    var gelen = g.filter(function (s) { return !s.gelmedi; });
+    var acik = gelen.filter(function (s) { return !s.kapali; });
     var giren = acik.filter(function (s) { return s.bugunKayit; }).length;
     var uyari = acik.filter(function (s) { return s.uyari; }).length;
     var d = document.createElement('button');
     d.type = 'button';
-    d.className = 'kart sinif-kutu';
+    d.className = 'kart sinif-kutu' + (gelen.length ? '' : ' pasif');
     d.innerHTML = '<b>' + guvenli(ad) + '</b>' +
-      '<small class="soluk">' + g.length + ' öğrenci</small>' +
-      '<small><span class="neon">' + giren + '</span><span class="soluk"> bugün</span>' +
-      (uyari ? ' · <span class="eksik">' + uyari + ' ⚠</span>' : '') + '</small>';
+      '<small class="soluk">' + (gelen.length === g.length ? g.length + ' öğrenci' : gelen.length + ' / ' + g.length + ' geldi') + '</small>' +
+      (!gelen.length ? '' : '<small><span class="neon">' + giren + '</span><span class="soluk"> bugün</span>' +
+      (uyari ? ' · <span class="eksik">' + uyari + ' ⚠</span>' : '') + '</small>');
     d.addEventListener('click', function () { acikSinif = ad; sinifiCiz(); ekranGoster('ekran-sinif'); window.scrollTo(0, 0); });
     kutu.appendChild(d);
   });
 }
 
-// Sınıf ekranı: o sınıfın öğrencileri (uyarılılar üstte, kapalılar altta — panel sırası).
+// Sınıf ekranı: o sınıfın öğrencileri (uyarılılar üstte, kapalılar altta — panel sırası; gelmeyenler en sonda).
 function sinifiCiz() {
   if (!panelVerisi || !acikSinif) return;
-  var g = panelVerisi.ogrenciler.filter(function (s) { return sinifAdi(s) === acikSinif; });
+  var g = listedekiler().filter(function (s) { return sinifAdi(s) === acikSinif; });
   yaz('s-baslik', acikSinif);
-  var acik = g.filter(function (s) { return !s.kapali; });
-  yaz('s-ozet', g.length + ' öğrenci · bugün ' + acik.filter(function (s) { return s.bugunKayit; }).length +
+  var gelen = g.filter(function (s) { return !s.gelmedi; });
+  var acik = gelen.filter(function (s) { return !s.kapali; });
+  yaz('s-ozet', g.length + ' öğrenci · ' + gelen.length + ' kayıtlı · ' + (g.length - gelen.length) + ' henüz gelmedi · bugün ' + acik.filter(function (s) { return s.bugunKayit; }).length +
     ' kişi kayıt girdi · ' + acik.reduce(function (t, s) { return t + (s.bugunSoru || 0); }, 0) + ' soru');
   var kutu = document.getElementById('s-ogrenciler');
   kutu.innerHTML = '';
   if (!g.length) { kutu.innerHTML = '<p class="soluk">Bu sınıfta öğrenci kalmadı.</p>'; return; }
-  g.forEach(function (s) { kutu.appendChild(ogrenciSatiri(s, 'ekran-sinif')); });
+  gelen.forEach(function (s) { kutu.appendChild(ogrenciSatiri(s, 'ekran-sinif')); });
+  if (gelen.length === g.length) return;
+  var ara = document.createElement('h3');
+  ara.className = 'liste-ara';
+  ara.textContent = 'Henüz gelmeyenler (' + (g.length - gelen.length) + ')';
+  kutu.appendChild(ara);
+  g.forEach(function (s) { if (s.gelmedi) kutu.appendChild(pasifSatiri(s)); });
 }
 
 
@@ -1600,6 +1643,7 @@ function bekleyenleriCiz(liste) {
       '<small class="soluk">' + guvenli([b.sinif || 'Sınıf yok', 'No ' + (b.no || '—'), b.gmail].join(' · ')) + '</small>' +
       (b.tarih ? '<small class="soluk">Başvuru: ' + guvenli(b.tarih) + '</small>' : '') +
       '<small class="eksik">⚠ ' + guvenli(b.not || 'Şüpheli kayıt') + '</small>' +
+      (b.resmi ? '<small class="soluk">Onaylarsan listedeki adıyla açılır: <b>' + guvenli(b.resmi) + '</b></small>' : '') +
       '<div class="dugme-satir">' +
       '<button type="button" class="kucuk-dugme" data-is="uyelikOnayla">✓ Onayla</button>' +
       '<button type="button" class="kucuk-dugme tehlike" data-is="uyelikReddet">✕ Reddet</button></div>' +
