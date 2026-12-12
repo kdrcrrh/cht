@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261212f">
+  <link rel="stylesheet" href="stil.css?v=20261212g">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -383,14 +383,14 @@
     <button class="ana-dugme" data-git="ekran-ogrenci">Ana sayfaya dön</button>
   </main>
 
-  <!-- ÖĞRETMEN PANOSU: sol menü (telefonda üst şerit) -->
+  <!-- ÖĞRETMEN PANOSU: sol menü (telefonda üstte iki sıra) -->
   <nav id="pano-menu" class="pano-menu gizli">
     <button type="button" class="pano-marka" id="pano-logo" title="Ana sayfaya dön"><b>CHT</b><small class="soluk">Öğretmen panosu</small></button>
     <button data-git="ekran-ogretmen">🏠<span>Genel bakış</span></button>
     <button data-git="ekran-siniflar">👥<span>Öğrenciler</span></button>
     <button data-git="ekran-odevler">📝<span>Ödevler</span><i class="rozet gizli" id="m-odev-sayi">0</i></button>
     <button data-git="ekran-kaynaklar">📚<span>Kaynaklar</span></button>
-    <button data-git="ekran-o-kitaplar">📖<span>Kitaplar</span></button>
+    <button data-git="ekran-o-kitaplar">📖<span>Kitaplar</span><i class="rozet gizli" id="m-kitap-sayi">0</i></button>
     <button data-git="ekran-o-denemeler">🎯<span>Denemeler</span></button>
     <button data-git="ekran-rapor">📊<span>Raporlar</span></button>
     <button data-git="ekran-onaylar">✅<span>Onaylar</span><i class="rozet gizli" id="m-onay-sayi">0</i></button>
@@ -419,6 +419,9 @@
     <button type="button" id="p-pano-kutu" class="kart uyari-bant gizli" data-git="ekran-odevler">
       📌 <b><span id="p-pano-sayi">0</span> ödev için düzeltme istendi</b> <span class="soluk">· değerlendirmek için dokun</span>
     </button>
+    <button type="button" id="p-kitap-onay-kutu" class="kart uyari-bant gizli" data-git="ekran-kitap-listesi">
+      📖 <b id="p-kitap-onay-yazi"></b> <span class="soluk">· karar vermek için dokun</span>
+    </button>
     <section class="kpi-satir">
       <div class="kart kpi"><small class="soluk">Bugün kayıt giren</small><p class="buyuk"><span class="neon" id="p-giren">0</span><span class="soluk kucuk"> / <span id="p-toplam">0</span></span></p></div>
       <div class="kart kpi"><small class="soluk">Bugün çözülen soru</small><p class="buyuk neon" id="p-soru">0</p></div>
@@ -427,16 +430,12 @@
       <div class="kart kpi"><small class="soluk">Uyarı alan öğrenci</small><p class="buyuk eksik" id="k-uyari">0</p></div>
       <div class="kart kpi"><small class="soluk">Şu an okunan kitap</small><p class="buyuk" id="k-kitap">0</p></div>
     </section>
-    <section class="kart yenilikler gizli" id="yenilik-ogretmen">
-      <div class="widget-ust"><h3>✨ Yeni eklenen özellikler</h3><small class="soluk">son 7 gün</small></div>
-      <div class="yenilik-liste"></div>
-    </section>
     <section class="pano-izgara">
       <div class="kart widget genis">
         <div class="widget-ust"><h3>Son 7 gün · okul geneli</h3><small class="soluk">çubuk: soru · neon: doğru · sayı: kayıt giren kişi</small></div>
         <div id="w-grafik" class="grafik pano-grafik"></div>
       </div>
-      <div class="kart widget">
+      <div class="kart widget one-cikan">
         <div class="widget-ust"><h3>Uyarılar</h3><button class="bag" data-git="ekran-siniflar">Tümü →</button></div>
         <div id="w-uyarilar" class="liste sik"></div>
       </div>
@@ -460,6 +459,10 @@
         <div class="widget-ust"><h3>Son denemeler</h3><button class="bag" data-git="ekran-o-denemeler">Tümü →</button></div>
         <div id="w-denemeler" class="liste sik"></div>
       </div>
+    </section>
+    <section class="kart yenilikler gizli" id="yenilik-ogretmen">
+      <div class="widget-ust"><h3>✨ Yeni eklenen özellikler</h3><small class="soluk">son 7 gün</small></div>
+      <div class="yenilik-liste"></div>
     </section>
   </main>
 
@@ -805,7 +808,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
-  <script src="yenilikler.js?v=20261212f"></script>
-  <script src="uygulama.js?v=20261212f"></script>
+  <script src="yenilikler.js?v=20261212g"></script>
+  <script src="uygulama.js?v=20261212g"></script>
 </body>
 </html>

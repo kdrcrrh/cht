@@ -131,8 +131,9 @@ button.ogrenci-satir {
 /* Haftalık grafik */
 .grafik { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 8px; }
 .cubuk-sutun { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
-.cubuk-sutun small { font-size: 11px; }
-.cubuk { width: 100%; max-width: 30px; min-height: 3px; background: var(--mor); border-radius: 8px 8px 4px 4px; display: flex; align-items: flex-end; overflow: hidden; }
+/* Çubuk boyu (--boy, 0-100) sütunun tamamına değil yazılardan artan yere oranlanır; yoksa yüksek günler eşit görünür. */
+.cubuk-sutun small { flex: none; font-size: 11px; }
+.cubuk { flex: calc(var(--boy, 0) / 100) 0 0px; width: 100%; max-width: 30px; min-height: 3px; background: var(--mor); border-radius: 8px 8px 4px 4px; display: flex; align-items: flex-end; overflow: hidden; }
 .cubuk-dogru { width: 100%; background: var(--neon); }
 .kucuk-dugme.ikincil { background: #7C5CFF44; color: var(--metin); }
 
@@ -411,6 +412,23 @@ body.panolu .geri[data-git="ekran-ogretmen"] { display: none; }
   .kpi-satir { grid-template-columns: repeat(3, 1fr); }
   .pano-izgara { grid-template-columns: repeat(2, 1fr); }
   .liste.iki-sutun { grid-template-columns: repeat(2, 1fr); }
+}
+/* Telefon ve tablet: bütün bölümler kaydırmadan görünsün (iki sıra) */
+@media (max-width: 999px) {
+  .pano-menu { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 6px 8px; }
+  .pano-menu.gizli { display: none; }
+  .pano-alt { display: contents; }
+  .pano-menu button { flex-direction: column; justify-content: center; gap: 1px; min-height: 46px; padding: 4px 1px; border-radius: 12px; font-size: 16px; line-height: 1.2; }
+  .pano-menu button span { font-size: 11px; letter-spacing: -.01em; }
+  .pano-menu .rozet { position: absolute; top: 2px; right: 4px; padding: 0 5px; }
+}
+@media (max-width: 699px) {
+  .pano-izgara .one-cikan { order: -1; }
+  #ekran-ogretmen > .ust { flex-wrap: wrap; }   /* uzun ad düğmeleri ekran dışına itmesin */
+}
+@media (max-width: 380px) {
+  .pano-menu { gap: 3px; padding: 6px 4px; }
+  .pano-menu button span { font-size: 10px; }
 }
 @media (min-width: 1000px) {
   body.panolu { padding-left: 232px; }

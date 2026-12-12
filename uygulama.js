@@ -29,7 +29,7 @@ function ekranGoster(id) {
   menu.querySelectorAll('button').forEach(function (d) {
     d.classList.toggle('secili', d.dataset.git === (id === 'ekran-odev-panosu' ? 'ekran-odevlerim' : id));
   });
-  // Öğretmen panosu: sol menü (telefonda üst şerit); alt ekranlar üst bölümünü parlatır.
+  // Öğretmen panosu: sol menü (telefonda üstte iki sıra); alt ekranlar üst bölümünü parlatır.
   var panoda = !!PANO_EKRANLARI[id];
   var pm = document.getElementById('pano-menu');
   pm.classList.toggle('gizli', !panoda);
@@ -1204,7 +1204,7 @@ function okulGrafigiCiz(hafta) {
     var dogruOran = g.soru ? Math.round(g.dogru / g.soru * 100) : 0;
     var t = new Date(g.gun + 'T12:00:00');
     return '<div class="cubuk-sutun" title="' + g.gun + ': ' + g.soru + ' soru, ' + g.kisi + ' kişi"><small>' + (g.soru || '') + '</small>' +
-      '<div class="cubuk" style="height:' + boy + '%"><div class="cubuk-dogru" style="height:' + dogruOran + '%"></div></div>' +
+      '<div class="cubuk" style="--boy:' + boy + '"><div class="cubuk-dogru" style="height:' + dogruOran + '%"></div></div>' +
       '<small class="soluk">' + GUN_ADI[t.getDay()] + '</small><small class="neon">' + g.kisi + ' 👤</small></div>';
   }).join('');
 }
@@ -1439,17 +1439,26 @@ document.querySelectorAll('#p-kitap-filtre [data-filtre]').forEach(function (d) 
   });
 });
 
+// Onay bekleyen kitap ve yayınevleri: ana sayfadaki bant, menüdeki rozet ve Kitaplar'daki düğme birlikte güncellenir.
+function kitapOnaylariniCiz() {
+  var istek = (panelVerisi && panelVerisi.yayineviIstegi) || 0;
+  var kitapOnay = (panelVerisi && panelVerisi.kitapIstegi) || 0;
+  var toplam = istek + kitapOnay;
+  var metin = [kitapOnay ? kitapOnay + ' kitap' : '', istek ? istek + ' yayınevi' : ''].filter(Boolean).join(', ') + ' onayınızı bekliyor';
+  var ac = document.getElementById('p-kitap-listesi-ac');
+  ac.textContent = toplam ? '🔔 ' + metin : '📋 Kitap ve yayınevi listesi';
+  ac.classList.toggle('ikincil', !toplam);
+  document.getElementById('p-kitap-onay-kutu').classList.toggle('gizli', !toplam);
+  yaz('p-kitap-onay-yazi', metin);
+  document.getElementById('m-kitap-sayi').classList.toggle('gizli', !toplam);
+  yaz('m-kitap-sayi', toplam);
+}
+
 function panelKitaplariCiz() {
   var kutu = document.getElementById('p-kitaplar');
   var ozet = document.getElementById('p-kitap-ozet');
   var hepsi = (panelVerisi && panelVerisi.kitaplar) || [];
-  var istek = (panelVerisi && panelVerisi.yayineviIstegi) || 0;
-  var ac = document.getElementById('p-kitap-listesi-ac');
-  var kitapOnay = (panelVerisi && panelVerisi.kitapIstegi) || 0;
-  ac.textContent = istek || kitapOnay
-    ? '🔔 ' + [kitapOnay ? kitapOnay + ' kitap' : '', istek ? istek + ' yayınevi' : ''].filter(Boolean).join(', ') + ' onayınızı bekliyor'
-    : '📋 Kitap ve yayınevi listesi';
-  ac.classList.toggle('ikincil', !istek && !kitapOnay);
+  kitapOnaylariniCiz();
   var okuyor = hepsi.filter(function (k) { return k.durum === 'Okuyor'; });
   var ayBasi = new Date(); ayBasi.setDate(1); ayBasi.setHours(0, 0, 0, 0);
   var buAyBiten = hepsi.filter(function (k) { return k.durum === 'Bitti' && k.bitisMs >= ayBasi.getTime(); });
@@ -1953,7 +1962,7 @@ function detayiCiz(d, kutu) {
     var boy = Math.round(g.soru / enCok * 100);
     var dogruOran = g.soru ? Math.round(g.dogru / g.soru * 100) : 0;
     return '<div class="cubuk-sutun"><small>' + (g.soru || '') + '</small>' +
-      '<div class="cubuk" style="height:' + boy + '%"><div class="cubuk-dogru" style="height:' + dogruOran + '%"></div></div>' +
+      '<div class="cubuk" style="--boy:' + boy + '"><div class="cubuk-dogru" style="height:' + dogruOran + '%"></div></div>' +
       '<small class="soluk">' + gunAd + '</small></div>';
   }).join('');
   var t = d.haftaToplam;
@@ -2609,7 +2618,7 @@ function denemeleriCiz(liste) {
         (fark > 0 ? '▲ +' : fark < 0 ? '▼ ' : '= ') + fark + ' net</span>' : '') + '</div>' +
       '<div class="grafik">' + l.map(function (x) {
         return '<div class="cubuk-sutun"><small>' + Math.round(x.net) + '</small>' +
-          '<div class="cubuk" style="height:' + Math.max(3, Math.round(Math.max(0, x.net) / enCok * 100)) + '%"><div class="cubuk-dogru" style="height:100%"></div></div>' +
+          '<div class="cubuk" style="--boy:' + Math.max(3, Math.round(Math.max(0, x.net) / enCok * 100)) + '"><div class="cubuk-dogru" style="height:100%"></div></div>' +
           '<small class="soluk">' + x.tarih.slice(0, 5) + '</small></div>';
       }).join('') + '</div>';
     ozet.appendChild(kart);
@@ -3097,6 +3106,11 @@ function kaynakBagi(adres) {
 }
 
 function kitapListesiCiz(l) {
+  if (panelVerisi) {   // karar verilince rozet ve bant da hemen düşsün
+    panelVerisi.kitapIstegi = (l.bekleyenKitap || []).length;
+    panelVerisi.yayineviIstegi = (l.bekleyen || []).length;
+    kitapOnaylariniCiz();
+  }
   var bek = document.getElementById('kl-bekleyen');
   bek.innerHTML = '';
   (l.bekleyenKitap || []).forEach(function (b) {
@@ -3277,7 +3291,7 @@ function raporuCiz(r) {
   html += '<section class="kart"><span class="soluk">Günlük çözülen soru</span><div class="grafik ince">' +
     r.gunluk.map(function (x) {
       return '<div class="cubuk-sutun" title="' + x.gun + ': ' + x.soru + ' soru"><small>' + (r.gunluk.length <= 14 && x.soru ? x.soru : '') + '</small>' +
-        '<div class="cubuk" style="height:' + Math.round(x.soru / enCok * 100) + '%"><div class="cubuk-dogru" style="height:' + (x.yuzde || 0) + '%"></div></div>' +
+        '<div class="cubuk" style="--boy:' + Math.round(x.soru / enCok * 100) + '"><div class="cubuk-dogru" style="height:' + (x.yuzde || 0) + '%"></div></div>' +
         '<small class="soluk">' + (r.gunluk.length <= 14 ? x.gun.slice(8) : '') + '</small></div>';
     }).join('') + '</div></section>';
 

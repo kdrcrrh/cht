@@ -11,6 +11,8 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Daha kolay Genel bakış',
+    metin: 'Telefonda bütün bölümler tek bakışta görünür, uyarılar öne alındı; onay bekleyen kitaplar artık ana sayfada ve menüde de yazar.' },
   { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Sınıf sınıf açılış',
     metin: 'Yalnız açtığınız sınıflar kaydolabilir; diğerlerinden girmeye çalışanlar Onaylar bölümünde birikir, sınıfı açınca onayınızla hatırlatma maili gider.' },
   { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Tüm sınıf listeleri',
