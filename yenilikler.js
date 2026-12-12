@@ -11,6 +11,10 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Kitap onayı',
+    metin: 'Öğrencinin eklediği kitap bir kez onayınıza gelir; Kitaplar bölümünden “Uygun” ya da “Uygun değil” deyin, karar tüm sınıflar için geçerli olur.' },
+  { tarih: '2026-12-12', kim: 'ogrenci', baslik: 'Kitap onayı',
+    metin: 'Eklediğin kitap öğretmenin onaylayınca açılır; 100 Temel Eser önerileri onay beklemez.' },
   { tarih: '2026-12-12', kim: 'ogrenci', baslik: 'Kitap eklerken yayınevi',
     metin: 'Kitabının yayınevini listeden seç; listede yoksa öğretmenine tek dokunuşla sor. Ne okuyacağına karar veremezsen 100 Temel Eser de orada.' },
   { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Kitap ve yayınevi denetimi',

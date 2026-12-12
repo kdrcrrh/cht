@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261212c">
+  <link rel="stylesheet" href="stil.css?v=20261212d">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -258,11 +258,12 @@
       <h2>Kitap ekle</h2>
       <span></span>
     </header>
+    <p class="soluk kucuk">18 yaş üstü, siyasi, dinî tartışma, romantik ya da cinsel, şiddet, toplumsal eylem, ideoloji ve propaganda içeren kitaplar eklenemez. 100 Temel Eser önerileri dışındaki kitaplar öğretmeninin onayını bekler.</p>
     <form id="kitap-formu" class="form" novalidate>
       <label>Kitabın adı <input id="kt-ad" maxlength="120" placeholder="ör. Küçük Prens" autocomplete="off"></label>
       <label>Yazarı <input id="kt-yazar" maxlength="80" placeholder="ör. Antoine de Saint-Exupéry" autocomplete="off"></label>
       <label>Yayınevi <small class="soluk">(yaz, çıkan listeden seç)</small>
-        <input id="kt-yayinevi" maxlength="60" placeholder="ör. Can Yayınları" autocomplete="off"></label>
+        <input id="kt-yayinevi" maxlength="60" placeholder="ör. TÜBİTAK Yayınları" autocomplete="off"></label>
       <div id="kt-yayinevi-liste" class="cipler"></div>
       <label>Toplam sayfa <input id="kt-toplam" type="number" min="1" max="5000" inputmode="numeric" placeholder="ör. 96"></label>
       <label>Başlama tarihi <input id="kt-baslama" type="date"></label>
@@ -273,7 +274,7 @@
     </form>
     <details class="kart liste-kart">
       <summary>💡 Ne okusam? 100 Temel Eser</summary>
-      <p class="soluk kucuk">Millî Eğitim Bakanlığının 2004-2018 arasında liseler için önerdiği liste. Dokunduğun kitap yukarıdaki forma yazılır.</p>
+      <p class="soluk kucuk">Millî Eğitim Bakanlığının 2004-2018 arasında liseler için önerdiği listeden seçildi; bunlar onay beklemez. Dokunduğun kitap yukarıdaki forma yazılır.</p>
       <div id="kt-oneriler" class="cipler"></div>
     </details>
   </main>
@@ -515,8 +516,18 @@
       <h2>Kitap ve yayınevi listesi</h2>
       <span></span>
     </header>
-    <p class="soluk">Öğrenci kitap eklerken yalnız izin verilen yayınevlerinden seçebilir. Bakanlıkların yayımladığı bir “onaylı yayınevleri” listesi yok; buradaki liste kamu kurumları ile Türkiye Yayıncılar Birliği üyelerinden oluşur ve son söz sizindir.</p>
+    <p class="soluk">Öğrenci kitap eklerken yalnız izin verilen yayınevlerinden seçebilir. 18 yaş üstü, siyasi, dinî tartışma, romantik ya da cinsel, şiddet, toplumsal eylem, ideoloji ve propaganda içeren kitaplar okul kitaplığına alınmaz: açıkça belli olanlar eklenemez, kalan her kitap bir kez onayınıza gelir. Bakanlıkların yayımladığı bir “onaylı yayınevleri” listesi yok; buradaki liste kamu kurumları ile Türkiye Yayıncılar Birliği üyelerinden oluşur. Üyelerin 52’si, aldığı karar ve tepkiler ya da yayın çizgisi nedeniyle çıkarıldı; son söz sizindir.</p>
     <div id="kl-bekleyen"></div>
+    <section class="kart">
+      <b>Bir kitaba izin ver ya da kapat</b>
+      <form id="kl-kitap-formu" class="satir-form" novalidate>
+        <input id="kl-kitap" maxlength="120" placeholder="Kitabın adı" autocomplete="off" aria-label="Kitabın adı">
+        <input id="kl-yazar" maxlength="80" placeholder="Yazarı" autocomplete="off" aria-label="Yazarı">
+        <button type="submit" class="kucuk-dugme">Uygun</button>
+        <button type="button" class="kucuk-dugme tehlike" id="kl-kitap-kapat">Uygun değil</button>
+      </form>
+      <p class="mesaj kucuk" id="kl-kitap-mesaj"></p>
+    </section>
     <section class="kart">
       <b>Yayınevine izin ver ya da kapat</b>
       <form id="kl-formu" class="satir-form" novalidate>
@@ -762,7 +773,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
-  <script src="yenilikler.js?v=20261212c"></script>
-  <script src="uygulama.js?v=20261212c"></script>
+  <script src="yenilikler.js?v=20261212d"></script>
+  <script src="uygulama.js?v=20261212d"></script>
 </body>
 </html>

@@ -518,5 +518,8 @@ button:not(:disabled), summary { cursor: pointer; }
 .liste-kart li a { color: var(--neon); font-size: 13px; }
 .liste-kart .cipler { margin-top: 10px; }
 #kt-yayinevi-liste:empty { display: none; }
-#kl-formu { flex-wrap: wrap; margin-top: 8px; }
-#kl-formu input { flex: 1 1 220px; }
+#kl-formu, #kl-kitap-formu { flex-wrap: wrap; margin-top: 8px; }
+#kl-bekleyen .kart { margin-bottom: 12px; }
+#kl-bekleyen .dugme-satir { align-items: center; }
+#kl-bekleyen a { color: var(--neon); }
+#kl-formu input, #kl-kitap-formu input { flex: 1 1 220px; }
