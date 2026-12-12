@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261212a">
+  <link rel="stylesheet" href="stil.css?v=20261212b">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -358,7 +358,7 @@
 
   <!-- ÖĞRETMEN PANOSU: sol menü (telefonda üst şerit) -->
   <nav id="pano-menu" class="pano-menu gizli">
-    <div class="pano-marka"><b>CHT</b><small class="soluk">Öğretmen panosu</small></div>
+    <button type="button" class="pano-marka" id="pano-logo" title="Ana sayfaya dön"><b>CHT</b><small class="soluk">Öğretmen panosu</small></button>
     <button data-git="ekran-ogretmen">🏠<span>Genel bakış</span></button>
     <button data-git="ekran-siniflar">👥<span>Öğrenciler</span></button>
     <button data-git="ekran-odevler">📝<span>Ödevler</span><i class="rozet gizli" id="m-odev-sayi">0</i></button>
@@ -383,7 +383,7 @@
       </div>
       <div class="ust-dugmeler">
         <button class="kucuk-dugme" id="odev-ver-ac">+ Ödev ver</button>
-        <button class="kucuk-dugme ikincil" id="p-yenile" title="Yenile">⟳</button>
+        <button class="kucuk-dugme ikincil" id="p-yenile" title="Sayfadaki bilgileri yeniler"><i class="yenile-ok">⟳</i> <span id="p-yenile-yazi">Yenile</span></button>
       </div>
     </header>
     <button type="button" id="p-bekleyen-kutu" class="kart uyari-bant gizli" data-git="ekran-onaylar">
@@ -733,6 +733,6 @@
 
   <script src="ayar.js"></script>
   <script src="yenilikler.js?v=20261212a"></script>
-  <script src="uygulama.js?v=20261212a"></script>
+  <script src="uygulama.js?v=20261212b"></script>
 </body>
 </html>

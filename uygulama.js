@@ -862,9 +862,9 @@ function ogretmenPanoKarti(o) {
 
 function ogretmenOdevleriYukle() {
   ogretmenPanosuYukle();
-  arkaUc('odevListesi').then(function (c) {
+  return arkaUc('odevListesi').then(function (c) {
     var kutu = document.getElementById('ogretmen-odevler');
-    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return false; }
     acikOdevlerCiz(c.odevler);
     if (!c.odevler.length) { kutu.innerHTML = '<p class="soluk">Henüz ödev verilmedi.</p>'; return; }
     kutu.innerHTML = '';
@@ -1122,7 +1122,7 @@ function paneliYukle() {
   return arkaUc('panel').then(function (c) {
     if (!c.tamam) {
       document.getElementById('p-son').innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>';
-      return;
+      return false;
     }
     panelVerisi = c.panel;
     paneliCiz();
@@ -1156,7 +1156,23 @@ function paneliCiz() {
   ogrenciListesiCiz();
 }
 
-document.getElementById('p-yenile').addEventListener('click', function () { paneliYukle(); ogretmenOdevleriYukle(); });
+document.getElementById('pano-logo').addEventListener('click', function () { ekranaGit('ekran-ogretmen'); });
+
+// Yenile: öğrenciler yeni kayıt girdiyse sayfayı kapatmadan son hali getirir; bittiğini düğmede gösterir.
+document.getElementById('p-yenile').addEventListener('click', function () {
+  var dugme = document.getElementById('p-yenile');
+  dugme.disabled = true;
+  dugme.classList.add('donuyor');
+  yaz('p-yenile-yazi', 'Yenileniyor…');
+  Promise.all([paneliYukle(), ogretmenOdevleriYukle()]).then(function (s) {
+    return s[0] === false || s[1] === false ? 'Yenilenemedi' : 'Güncellendi ✓';
+  }, function () { return 'Yenilenemedi'; }).then(function (sonuc) {
+    dugme.disabled = false;
+    dugme.classList.remove('donuyor');
+    yaz('p-yenile-yazi', sonuc);
+    setTimeout(function () { if (!dugme.disabled) yaz('p-yenile-yazi', 'Yenile'); }, 2500);
+  });
+});
 document.getElementById('odev-ver-ac2').addEventListener('click', function () { document.getElementById('odev-ver-ac').click(); });
 
 // Okul geneli son 7 gün: çubuk = soru, içi neon = doğru, üstte soru, altta gün ve kişi.
