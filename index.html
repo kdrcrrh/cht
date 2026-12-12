@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261212e">
+  <link rel="stylesheet" href="stil.css?v=20261212f">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -111,6 +111,24 @@
       <p class="soluk kucuk">Gmail: <span id="b-gmail">—</span></p>
     </section>
     <button class="ana-dugme" id="b-yenile">Tekrar kontrol et</button>
+  </main>
+
+  <!-- 1e) SINIF HENÜZ AKTİF DEĞİL -->
+  <main id="ekran-sinif-kapali" class="ekran gizli">
+    <header class="ust">
+      <h2>Sınıfın henüz aktif değil</h2>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <section class="kart orta">
+      <p class="dev">🔒</p>
+      <p><b id="sk-ad">—</b></p>
+      <p class="soluk" id="sk-bilgi"></p>
+      <p>Bu sistem henüz senin sınıfın için aktif değil.</p>
+      <p class="soluk">Adını not ettik. Sınıfın sisteme eklenince öğretmenin sana mail ile haber verecek.</p>
+      <p class="soluk kucuk">Gmail: <span id="sk-gmail">—</span></p>
+    </section>
+    <button class="ana-dugme" id="sk-yenile">Tekrar kontrol et</button>
+    <button class="kucuk-dugme ikincil" id="sk-duzelt">Numaramı ya da adımı yanlış yazdım</button>
   </main>
 
   <!-- 2) ÖĞRENCİ ANA SAYFA (iskelet) -->
@@ -560,6 +578,18 @@
     <p class="soluk kucuk">Bilgileri okul listesiyle uyuşmayan ya da başka Gmail'de kayıtlı başvurular. Onaylanan öğrenci hemen girebilir; reddedilen başvuru silinir.</p>
     <div id="p-bekleyenler" class="liste iki-sutun"></div>
     <p class="soluk gizli" id="p-bekleyen-yok">Onay bekleyen başvuru yok. 🎉</p>
+    <section id="p-sira" class="liste gizli">
+      <h3>🔒 Sınıfı açılmayı bekleyenler <span class="cip"><b id="p-sira-sayi">0</b></span></h3>
+      <p class="soluk kucuk">Sınıfı henüz açık olmadığı hâlde girmeye çalışan öğrenciler burada birikir. Sınıfı açınca hatırlatma maili düğmesi etkinleşir; siz onaylamadan mail gitmez.</p>
+      <div id="p-sira-posta"></div>
+      <p class="mesaj" id="p-sira-mesaj" role="status"></p>
+      <div id="p-sira-liste" class="liste"></div>
+      <section class="kart">
+        <h3>Sınıfları aç / kapat</h3>
+        <p class="soluk kucuk">Yeşil olan sınıfların öğrencileri kaydolabilir. Kapatmak, kayıtlı öğrencileri etkilemez.</p>
+        <div id="p-sira-siniflar" class="dugme-satir"></div>
+      </section>
+    </section>
   </main>
 
   <!-- 7g) ÖĞRETMEN › AYARLAR -->
@@ -775,7 +805,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
-  <script src="yenilikler.js?v=20261212e"></script>
-  <script src="uygulama.js?v=20261212e"></script>
+  <script src="yenilikler.js?v=20261212f"></script>
+  <script src="uygulama.js?v=20261212f"></script>
 </body>
 </html>

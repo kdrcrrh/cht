@@ -192,6 +192,12 @@ body.menulu .ekran { padding-bottom: 96px; }
 /* Üyelik onayı bekleyenler */
 .kart.bekleyen { border: 1px solid #FFC85766; }
 .kart.bekleyen small { font-size: 13px; }
+.sira-kisi { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #ffffff14; }
+.sira-kisi small { display: block; overflow-wrap: anywhere; }
+.sira-kisi .kucuk-dugme { flex-shrink: 0; }
+#p-sira-mesaj:empty { display: none; }
+#p-sira-mesaj.iyi { color: var(--neon); }
+.kart.bekleyen .form input, .kart.bekleyen .form textarea { background: #ffffff14; }
 
 /* Kaynak kitaplar */
 .dugme-satir.iki > * { flex: 1; }

@@ -92,7 +92,12 @@ function kimimBen() {
       ekranaGit('ekran-ogretmen');
     } else if (k.rol === 'kayitsiz') {
       yaz('k-gmail', k.gmail);
-      ekranGoster('ekran-kayit');
+      if (k.sira) {
+        document.getElementById('k-no').value = k.sira.no;
+        document.getElementById('k-ad').value = k.sira.ad;
+      }
+      if (k.sira && k.sira.kapali) sinifKapaliGoster(k.sira);
+      else ekranGoster('ekran-kayit');
     } else if (k.rol === 'bekliyor') {
       yaz('b-ad', k.ad);
       yaz('b-gmail', k.gmail);
@@ -106,11 +111,20 @@ function kimimBen() {
   });
 }
 
+// Öğrencinin sınıfı henüz açılmadıysa giriş yapamaz, bu uyarıyı görür.
+function sinifKapaliGoster(s) {
+  yaz('sk-ad', s.ad);
+  yaz('sk-bilgi', s.sinif + ' · No ' + s.no);
+  yaz('sk-gmail', benim ? benim.gmail : '');
+  ekranGoster('ekran-sinif-kapali');
+}
+
 function cikis() {
   token = '';
   benim = null;
   sessionStorage.removeItem('token');
   localStorage.removeItem('oturum');
+  document.getElementById('kayit-formu').reset();   // ortak cihazda önceki kişinin bilgisi kalmasın
   if (window.google) google.accounts.id.disableAutoSelect();
   ekranGoster('ekran-giris');
 }
@@ -163,6 +177,7 @@ document.getElementById('kayit-formu').addEventListener('submit', function (olay
   dugme.textContent = 'Kontrol ediliyor…';
   yaz('k-mesaj', '');
   arkaUc('kayitOl', veri).then(function (c) {
+    if (c.sinifKapali && c.ogrenci) { sinifKapaliGoster(c.ogrenci); return; }
     if (!c.tamam) { yaz('k-mesaj', c.hata); return; }
     document.getElementById('kayit-formu').reset();
     kimimBen();   // bilgiler uyuştuysa ana sayfaya, şüpheliyse "onay bekleniyor" ekranına
@@ -175,6 +190,8 @@ document.getElementById('kayit-formu').addEventListener('submit', function (olay
 });
 
 document.getElementById('b-yenile').addEventListener('click', kimimBen);
+document.getElementById('sk-yenile').addEventListener('click', kimimBen);
+document.getElementById('sk-duzelt').addEventListener('click', function () { ekranGoster('ekran-kayit'); });
 
 
 // ─────────── ÖĞRENCİ ANA SAYFA ───────────
@@ -1146,6 +1163,7 @@ function paneliCiz() {
   yaz('k-uyari', acik.filter(function (s) { return s.uyari; }).length);
   yaz('k-kitap', (p.kitaplar || []).filter(function (k) { return k.durum === 'Okuyor'; }).length);
   bekleyenleriCiz(p.bekleyenler || []);
+  sirayiCiz(p.sira);
   sonIslemleriCiz(p.ogrenciler);
   siniflariCiz('p-siniflar');
   siniflariCiz('o-sinif-kutular');
@@ -1664,6 +1682,146 @@ function bekleyenleriCiz(liste) {
     });
     kutu.appendChild(kart);
   });
+}
+
+
+// ─────────── SINIFI AÇILMAYI BEKLEYENLER ───────────
+
+var siraTaslak = null;   // açık mail formu: { sinif, konu, metin }; panel tazelenince yazılan kaybolmasın
+
+function sinifSirasi(a, b) {
+  var x = a.split('/'), y = b.split('/');
+  return x[0] - y[0] || String(x[1]).localeCompare(String(y[1]), 'tr');
+}
+
+// Bir pano işlemi yapar, sonucu yazar, paneli tazeler.
+function siraIsi(islem, veri, dugme, bitince) {
+  dugme.disabled = true;
+  yaz('p-sira-mesaj', '');
+  function bildir(h, hata) {
+    var m = document.getElementById('p-sira-mesaj');
+    m.textContent = h;
+    m.classList.toggle('iyi', !hata);
+    m.scrollIntoView({ block: 'center' });
+  }
+  function olmadi(h) { dugme.disabled = false; bildir(h, true); }
+  arkaUc(islem, veri).then(function (c) {
+    if (!c.tamam) { olmadi(c.hata); return; }
+    paneliYukle().then(function () { if (bitince) bildir(bitince(c.sonuc)); });
+  }).catch(function () { olmadi('Bağlantı kurulamadı.'); });
+}
+
+function sirayiCiz(sira) {
+  document.getElementById('p-sira').classList.toggle('gizli', !sira);
+  if (!sira) return;
+  yaz('p-sira-sayi', sira.bekleyen.length);
+  postaKutusuCiz(sira.posta);
+
+  var liste = document.getElementById('p-sira-liste');
+  liste.innerHTML = '';
+  if (!sira.bekleyen.length) liste.innerHTML = '<p class="soluk">Bekleyen öğrenci yok.</p>';
+  var gruplar = {};
+  sira.bekleyen.forEach(function (b) { (gruplar[b.sinif] = gruplar[b.sinif] || []).push(b); });
+  Object.keys(gruplar).sort(sinifSirasi).forEach(function (sinif) { liste.appendChild(siraKarti(sinif, gruplar[sinif], sira)); });
+
+  var kutu = document.getElementById('p-sira-siniflar');
+  kutu.innerHTML = '';
+  sira.siniflar.slice().sort(sinifSirasi).forEach(function (s) {
+    var acik = sira.acik.indexOf(s) !== -1;
+    var d = kucukDugme((acik ? '✓ ' : '🔒 ') + s, acik ? '' : 'ikincil');
+    d.setAttribute('aria-pressed', acik ? 'true' : 'false');
+    emin(d, d.textContent, function () {
+      siraIsi('sinifAc', { sinif: s, acik: !acik }, d, function () { return s + (acik ? ' kapatıldı.' : ' açıldı.'); });
+    });
+    kutu.appendChild(d);
+  });
+}
+
+function siraKarti(sinif, kisiler, sira) {
+  var acik = sira.acik.indexOf(sinif) !== -1;
+  var mailsiz = kisiler.filter(function (b) { return !b.mail; }).length;
+  var kart = document.createElement('section');
+  kart.className = 'kart bekleyen';
+  kart.innerHTML = '<h3>' + guvenli(sinif) + ' <small class="soluk">' + kisiler.length + ' kişi · sınıf ' + (acik ? 'açık' : 'kapalı') + '</small></h3>';
+
+  kisiler.forEach(function (b) {
+    var satir = document.createElement('div');
+    satir.className = 'sira-kisi';
+    satir.innerHTML = '<div><b>' + guvenli(b.ad) + '</b>' +
+      '<small class="soluk">' + guvenli('No ' + b.no + ' · ' + b.gmail) + '</small>' +
+      '<small class="soluk">' + guvenli('Son deneme: ' + b.son + (b.sayi > 1 ? ' · ' + b.sayi + ' kez denedi' : '')) + '</small>' +
+      (b.not ? '<small class="eksik">⚠ ' + guvenli(b.not) + '</small>' : '') +
+      (b.mail ? '<small class="neon">✉ Hatırlatıldı: ' + guvenli(b.mail) + '</small>' : '') + '</div>';
+    var sil = kucukDugme('Listeden çıkar', 'ikincil');
+    emin(sil, 'Listeden çıkar', function () { siraIsi('siraSil', { gmail: b.gmail, onay: 'SİL' }, sil); });
+    satir.appendChild(sil);
+    kart.appendChild(satir);
+  });
+
+  var dugmeler = document.createElement('div');
+  dugmeler.className = 'dugme-satir';
+  kart.appendChild(dugmeler);
+  if (!acik) {
+    var ac = kucukDugme('🔓 ' + sinif + ' sınıfını aç');
+    emin(ac, '🔓 ' + sinif + ' sınıfını aç', function () {
+      siraIsi('sinifAc', { sinif: sinif, acik: true }, ac, function () { return sinif + ' açıldı. Şimdi hatırlatma maili gönderebilirsiniz.'; });
+    });
+    dugmeler.appendChild(ac);
+  } else if (mailsiz) {
+    if (siraTaslak && siraTaslak.sinif === sinif) {
+      kart.appendChild(siraMailFormu(sinif, mailsiz, sira));
+    } else {
+      var m = kucukDugme('✉ Hatırlatma maili (' + mailsiz + ')');
+      m.disabled = !sira.posta.bagli;
+      m.addEventListener('click', function () {
+        siraTaslak = { sinif: sinif, konu: sira.konu, metin: sira.metin };
+        sirayiCiz(sira);
+      });
+      dugmeler.appendChild(m);
+      if (m.disabled) dugmeler.insertAdjacentHTML('afterend', '<p class="soluk kucuk">Mail için önce yukarıdan ' + guvenli(sira.posta.adres) + ' hesabını bağlayın.</p>');
+    }
+  }
+  return kart;
+}
+
+function siraMailFormu(sinif, adet, sira) {
+  var form = document.createElement('div');
+  form.className = 'form';
+  form.innerHTML = '<label>Konu<input maxlength="150"></label><label>Metin<textarea rows="9" maxlength="3000"></textarea></label>' +
+    '<p class="soluk kucuk">{ad}, {sinif} ve {baglanti} her öğrenciye göre kendiliğinden dolar. Gönderen: ' + guvenli(sira.posta.adres) + '</p>' +
+    '<div class="dugme-satir"></div>';
+  var konu = form.querySelector('input'), metin = form.querySelector('textarea');
+  konu.value = siraTaslak.konu;
+  metin.value = siraTaslak.metin;
+  konu.addEventListener('input', function () { siraTaslak.konu = konu.value; });
+  metin.addEventListener('input', function () { siraTaslak.metin = metin.value; });
+  var yazi = '✉ ' + adet + ' kişiye gönder', gonder = kucukDugme(yazi), vazgec = kucukDugme('Vazgeç', 'ikincil');
+  emin(gonder, yazi, function () {
+    siraIsi('siraHatirlat', { sinif: sinif, konu: konu.value, metin: metin.value, onay: 'GÖNDER' }, gonder, function (s) {
+      siraTaslak = null;
+      sirayiCiz(panelVerisi.sira);
+      return s.giden + ' kişiye mail gitti.' + (s.kalan ? ' ' + s.kalan + ' kişiye gidemedi, yeniden deneyebilirsiniz.' : '');
+    });
+  });
+  vazgec.addEventListener('click', function () { siraTaslak = null; sirayiCiz(sira); });
+  form.lastChild.appendChild(gonder);
+  form.lastChild.appendChild(vazgec);
+  return form;
+}
+
+// Mailleri gönderen hesabın bağlantısı (bir kez yapılır)
+function postaKutusuCiz(posta) {
+  var kutu = document.getElementById('p-sira-posta');
+  if (posta.bagli) { kutu.innerHTML = '<p class="kucuk"><span class="neon">✓</span> Mailler ' + guvenli(posta.adres) + ' adresinden gider.</p>'; return; }
+  if (kutu.querySelector('input')) return;   // adres yazılırken silinmesin
+  kutu.innerHTML = '<section class="kart form"><label>' + guvenli(posta.adres) + ' henüz bağlı değil' +
+    '<input type="url" autocomplete="off" placeholder="https://script.google.com/…/exec"></label>' +
+    '<p class="soluk kucuk">O hesapta kurulan postacının adresini yapıştırın. Bağlanana kadar hiçbir mail gitmez.</p></section>';
+  var d = kucukDugme('Bağla');
+  d.addEventListener('click', function () {
+    siraIsi('postaBagla', { adres: kutu.querySelector('input').value.trim() }, d, function () { return 'Mail hesabı bağlandı.'; });
+  });
+  kutu.firstChild.appendChild(d);
 }
 
 
