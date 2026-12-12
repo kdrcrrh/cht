@@ -11,6 +11,10 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-12', kim: 'ogrenci', baslik: 'Ödev Panosu',
+    metin: 'Sınıfına verilen ödevleri panoya ekle; yeterli arkadaşın onaylayınca ödev herkesin ana sayfasında hatırlatma olur.' },
+  { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Ödev Panosu ve ders ödevi',
+    metin: 'Öğrencilerin düzeltme istediği ödevler Ödevler bölümüne düşer; ödev verirken artık ders ödevi ya da soru çözme ödevi seçebilirsiniz.' },
   { tarih: '2026-12-11', kim: 'herkes', baslik: 'Teste 4 sayfaya kadar fotoğraf',
     metin: 'Soru eklerken testin fotoğrafı arkalı önlü 2 yaprak, yani 4 sayfaya kadar yüklenebiliyor; cevap anahtarı 1 sayfa.' },
   { tarih: '2026-12-11', kim: 'herkes', baslik: 'Giriş ekranında güvenceler',

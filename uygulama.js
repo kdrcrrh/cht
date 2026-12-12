@@ -27,7 +27,7 @@ function ekranGoster(id) {
   menu.classList.toggle('gizli', !menude);
   document.body.classList.toggle('menulu', menude);
   menu.querySelectorAll('button').forEach(function (d) {
-    d.classList.toggle('secili', d.dataset.git === id);
+    d.classList.toggle('secili', d.dataset.git === (id === 'ekran-odev-panosu' ? 'ekran-odevlerim' : id));
   });
   // Öğretmen panosu: sol menü (telefonda üst şerit); alt ekranlar üst bölümünü parlatır.
   var panoda = !!PANO_EKRANLARI[id];
@@ -47,7 +47,7 @@ var PANO_EKRANLARI = {
   'ekran-o-denemeler': 'ekran-o-denemeler', 'ekran-rapor': 'ekran-rapor', 'ekran-onaylar': 'ekran-onaylar',
   'ekran-ayarlar': 'ekran-ayarlar'
 };
-var OGRENCI_MENU = ['ekran-ogrenci', 'ekran-odevlerim', 'ekran-denemeler', 'ekran-kitaplar', 'ekran-gecmis'];
+var OGRENCI_MENU = ['ekran-ogrenci', 'ekran-odevlerim', 'ekran-odev-panosu', 'ekran-denemeler', 'ekran-kitaplar', 'ekran-gecmis'];
 
 function mesaj(metin) {
   document.getElementById('giris-mesaj').textContent = metin || '';
@@ -128,6 +128,7 @@ function ekranaGit(id) {
   ekranGoster(id);
   if (id === 'ekran-ogrenci') { yenilikleriGoster('yenilik-ogrenci', 'ogrenci'); bugunuYukle(); odevleriYukle(); kaynaklariYukle(); }
   if (id === 'ekran-odevlerim') odevleriYukle();
+  if (id === 'ekran-odev-panosu') { panoFormu(false); odevleriYukle(); }
   if (id === 'ekran-gecmis') gecmisiYukle();
   if (id === 'ekran-denemeler') denemeleriYukle();
   if (id === 'ekran-kitaplar') kitaplariYukle();
@@ -563,19 +564,33 @@ function guvenli(m) {
   });
 }
 
+// Öğretmenin verdiği soru çözme ödevleri ile panodaki ders ödevlerini birlikte yükler.
 function odevleriYukle() {
-  arkaUc('odevlerim').then(function (c) {
-    if (!c.tamam) return;
-    var bekleyen = c.odevler.filter(function (o) { return o.durum === 'bekliyor'; });
-    yaz('bekleyen-sayi', bekleyen.length);
-    odevleriCiz(c.odevler);
+  var sorular = arkaUc('odevlerim');
+  var pano = arkaUc('odevPanosu').catch(function () { return { tamam: false, hata: 'Bağlantı kurulamadı.' }; });
+  return Promise.all([sorular, pano]).then(function (c) {
+    if (!c[0].tamam) return;
+    sinifPanosu = c[1].tamam ? c[1].pano : null;
+    var yayinda = sinifPanosu ? sinifPanosu.odevler.filter(function (o) { return o.durum === 'yayinda'; }) : [];
+    var bekleyen = yayinda.filter(function (o) { return !o.yaptim && !o.gecti; });
+    yaz('bekleyen-sayi', c[0].odevler.filter(function (o) { return o.durum === 'bekliyor'; }).length + bekleyen.length);
+    odevleriCiz(c[0].odevler);
+    hatirlatmalariCiz(bekleyen);
+    panodakiOdevleriCiz(bekleyen, yayinda.filter(function (o) { return o.yaptim || o.gecti; }));
+    panoyuCiz(c[1].hata);
+  }).catch(function () {
+    var m = '<p class="mesaj">Bağlantı kurulamadı.</p>';
+    document.getElementById('odev-listesi').innerHTML = m;
+    document.getElementById('op-liste').innerHTML = m;
   });
 }
 
 function odevleriCiz(odevler) {
   var kutu = document.getElementById('odev-listesi');
-  if (!odevler.length) { kutu.innerHTML = '<p class="soluk">Henüz ödev yok. 🎉</p>'; return; }
-  // Sıra: bekleyen, süresi geçen, teslim edilenler
+  var gecmis = document.getElementById('gecmis-odevler');
+  gecmis.innerHTML = '';
+  if (!odevler.length) { kutu.innerHTML = ''; return; }
+  // Sıra: bekleyen, süresi geçen; teslim edilenler "Geçmiş ödevler"de
   var sira = { bekliyor: 0, gecti: 1, gec: 2, teslim: 3 };
   odevler.sort(function (a, b) { return sira[a.durum] - sira[b.durum]; });
   kutu.innerHTML = '';
@@ -594,14 +609,259 @@ function odevleriCiz(odevler) {
       d.addEventListener('click', function () { formuAc(o); });
       kart.appendChild(d);
     }
-    kutu.appendChild(kart);
+    (o.durum === 'teslim' || o.durum === 'gec' ? gecmis : kutu).appendChild(kart);
   });
 }
 
 
+// ─────────── ÖDEV PANOSU (öğrenci) ───────────
+
+var sinifPanosu = null;   // { sinif, esik, dersler, icerikler, odevler }
+
+function panoKarti(o, sinif, etiket, etiketSinif) {
+  var kart = document.createElement('section');
+  kart.className = 'kart odev ' + (sinif || '');
+  kart.innerHTML = '<div class="odev-ust"><b>' + guvenli(o.ders) + ' · ' + guvenli(o.icerik) + '</b>' +
+    (etiket ? '<span class="etiket ' + etiketSinif + '">' + guvenli(etiket) + '</span>' : '') + '</div>' +
+    '<p class="aciklama">' + guvenli(o.aciklama) + '</p>' +
+    '<p class="soluk">Teslim tarihi: ' + guvenli(o.teslim) + '</p>';
+  return kart;
+}
+
+// Karta düğme ve altına mesaj ekler; basınca isteği gönderir, olursa listeyi yeniler.
+function panoDugmeleri(kart, dugmeler) {
+  var satir = document.createElement('div');
+  satir.className = 'dugme-satir';
+  var m = document.createElement('p');
+  m.className = 'mesaj';
+  var hepsi = dugmeler.map(function (x) {
+    var d = kucukDugme(x.yazi, x.sinif);
+    d.addEventListener('click', function () {
+      m.textContent = '';
+      hepsi.forEach(function (y) { y.disabled = true; });
+      d.textContent = 'Kaydediliyor…';
+      arkaUc(x.islem, x.veri).then(function (c) {
+        if (!c.tamam) throw new Error(c.hata);
+        return odevleriYukle();
+      }).catch(function (e) {
+        m.textContent = e instanceof TypeError ? 'Bağlantı kurulamadı.' : e.message;
+        hepsi.forEach(function (y) { y.disabled = false; });
+        d.textContent = x.yazi;
+      });
+    });
+    satir.appendChild(d);
+    return d;
+  });
+  kart.appendChild(satir);
+  kart.appendChild(m);
+}
+
+function yaptimDugmesi(kart, o) {
+  panoDugmeleri(kart, [{ yazi: '✓ Ödevi yaptım', islem: 'panoOdevYaptim', veri: { no: o.no, yaptim: true } }]);
+}
+
+// Ana sayfa: yayındaki ödevler, "Ödevi yaptım" denilene ya da günü geçene kadar.
+function hatirlatmalariCiz(liste) {
+  var kutu = document.getElementById('pano-hatirlatma');
+  kutu.innerHTML = '';
+  liste.forEach(function (o) {
+    var gunler = Math.round((new Date(o.teslimGun + 'T12:00:00') - new Date(isoGun(new Date()) + 'T12:00:00')) / 864e5);
+    var kart = panoKarti(o, 'hatirlatma', gunler <= 0 ? 'Bugün' : (gunler === 1 ? 'Yarın' : gunler + ' gün kaldı'), gunler <= 1 ? 'gec' : 'bekliyor');
+    yaptimDugmesi(kart, o);
+    kutu.appendChild(kart);
+  });
+}
+
+// Ödevlerim ekranı: yayındaki ders ödevleri üste, yapılan ya da günü geçenler "Geçmiş ödevler"e.
+function panodakiOdevleriCiz(bekleyen, gecmisler) {
+  var kutu = document.getElementById('odev-listesi'), gecmis = document.getElementById('gecmis-odevler');
+  var ilk = kutu.firstChild;
+  bekleyen.forEach(function (o) {
+    var kart = panoKarti(o, '', 'Bekliyor', 'bekliyor');
+    yaptimDugmesi(kart, o);
+    kutu.insertBefore(kart, ilk);
+  });
+  if (!kutu.children.length) kutu.innerHTML = '<p class="soluk">Bekleyen ödevin yok. 🎉</p>';
+  gecmisler.slice().reverse().forEach(function (o) {
+    var kart = panoKarti(o, 'gecmis', o.yaptim ? 'Yapıldı' : 'Süresi geçti', o.yaptim ? 'teslim' : 'gecti');
+    if (o.yaptim && !o.gecti) {
+      panoDugmeleri(kart, [{ yazi: 'Geri al', sinif: 'ikincil', islem: 'panoOdevYaptim', veri: { no: o.no, yaptim: false } }]);
+    } else if (!o.yaptim) yaptimDugmesi(kart, o);
+    gecmis.appendChild(kart);
+  });
+  document.getElementById('gecmis-odev-baslik').classList.toggle('gizli', !gecmis.children.length);
+}
+
+// Pano ekranı: oylaması süren ve öğretmenin incelediği ödevler.
+function panoyuCiz(hata) {
+  var kutu = document.getElementById('op-liste'), p = sinifPanosu;
+  document.getElementById('op-ekle-ac').disabled = !p || !p.sinif;
+  if (!p || !p.sinif) {
+    kutu.innerHTML = '<p class="mesaj">' + guvenli(p ? 'Sınıfın kayıtlı değil. Öğretmeninden hesabına sınıfını yazmasını iste.' : hata || 'Pano açılamadı.') + '</p>';
+    yaz('pano-ozet', 'Sınıfının ortak ödev alanı');
+    return;
+  }
+  yaz('op-sinif', p.sinif);
+  yaz('op-aciklama', 'Buradaki ödevleri sınıfındaki herkes görür. ' + p.esik + ' kişi onaylarsa ödev herkesin ödevlerine eklenir, ' +
+    p.esik + ' kişi düzeltme isterse öğretmene gider.');
+  var liste = p.odevler.filter(function (o) { return o.durum !== 'yayinda'; });
+  var oysuz = liste.filter(function (o) { return o.durum === 'onayda' && !o.benim && !o.oyum; });
+  yaz('pano-ozet', oysuz.length ? oysuz.length + ' ödev onayını bekliyor' : 'Sınıfının ortak ödev alanı');
+  kutu.innerHTML = liste.length ? '' : '<p class="soluk">Onay bekleyen ödev yok.</p>';
+  // Önce oy bekleyenler
+  liste.sort(function (a, b) { return (oysuz.indexOf(b) !== -1) - (oysuz.indexOf(a) !== -1); });
+  liste.forEach(function (o) {
+    var inceleniyor = o.durum === 'ogretmende';
+    var kart = panoKarti(o, '', inceleniyor ? 'Öğretmen inceliyor' : 'Onay bekliyor', inceleniyor ? 'gec' : 'bekliyor');
+    if (!inceleniyor) {
+      kart.insertAdjacentHTML('beforeend', '<div class="cipler"><span class="cip dogru">Onay <b>' + o.onay + ' / ' + p.esik + '</b></span>' +
+        '<span class="cip yanlis">Düzeltme <b>' + o.duzeltme + ' / ' + p.esik + '</b></span></div>');
+      if (o.benim) {
+        kart.insertAdjacentHTML('beforeend', '<p class="soluk kucuk">Bu ödevi sen ekledin; arkadaşlarının onayı bekleniyor.</p>');
+      } else {
+        kart.insertAdjacentHTML('beforeend', '<p class="soluk kucuk">' + (o.oyum === 'onay' ? 'Onayladın.' :
+          o.oyum === 'duzeltme' ? 'Düzeltme talep ettin.' : 'Bu ödev doğru mu? Birini seç:') + '</p>');
+        panoDugmeleri(kart, [
+          { yazi: '✓ Onayla', islem: 'panoOdevOy', veri: { no: o.no, oy: 'onay' }, oy: 'onay' },
+          { yazi: 'Düzeltme talep et', sinif: 'tehlike', islem: 'panoOdevOy', veri: { no: o.no, oy: 'duzeltme' }, oy: 'duzeltme' }
+        ].filter(function (d) { return d.oy !== o.oyum; }));
+      }
+    }
+    kutu.appendChild(kart);
+  });
+}
+
+function secenekleriDoldur(id, liste, ilkYazi, deger) {
+  var sec = document.getElementById(id);
+  sec.innerHTML = '<option value="">' + ilkYazi + '</option>' +
+    liste.map(function (x) { return '<option>' + guvenli(x) + '</option>'; }).join('');
+  sec.value = deger || '';
+}
+
+function panoFormu(acik) {
+  document.getElementById('op-formu').classList.toggle('gizli', !acik);
+  document.getElementById('op-ekle-ac').classList.toggle('gizli', acik);
+}
+
+// Ders ödevi alanlarını okur; ek: 'op' (öğrenci) | 'do' (öğretmen). Eksikse mesajı yazar, null döner.
+function dersOdeviAlanlari(ek) {
+  var v = {
+    ders: document.getElementById(ek + '-ders').value,
+    icerik: document.getElementById(ek + '-icerik').value,
+    teslim: document.getElementById(ek + '-teslim').value,
+    aciklama: document.getElementById(ek + '-metin').value.trim()
+  };
+  var eksik = !v.ders ? 'Dersi seç.' : !v.icerik ? 'Ödevin içeriğini seç.' : !v.teslim ? 'Teslim tarihini seç.' :
+    v.teslim < isoGun(new Date()) ? 'Teslim tarihi bugünden önce olamaz.' : !v.aciklama ? 'Açıklama yaz.' : '';
+  yaz(ek + '-mesaj', eksik);
+  return eksik ? null : v;
+}
+
+document.getElementById('op-ekle-ac').addEventListener('click', function () {
+  if (!sinifPanosu) return;
+  document.getElementById('op-formu').reset();
+  secenekleriDoldur('op-ders', sinifPanosu.dersler, 'Ders seç…');
+  secenekleriDoldur('op-icerik', sinifPanosu.icerikler, 'İçerik seç…');
+  document.getElementById('op-teslim').min = isoGun(new Date());
+  yaz('op-mesaj', '');
+  panoFormu(true);
+});
+document.getElementById('op-vazgec').addEventListener('click', function () { panoFormu(false); });
+
+document.getElementById('op-formu').addEventListener('submit', function (olay) {
+  olay.preventDefault();
+  var veri = dersOdeviAlanlari('op');
+  if (!veri) return;
+  var dugme = document.getElementById('op-gonder');
+  dugme.disabled = true;
+  dugme.textContent = 'Ekleniyor…';
+  arkaUc('panoOdevEkle', veri).then(function (c) {
+    if (!c.tamam) { yaz('op-mesaj', c.hata); return; }
+    panoFormu(false);
+    return odevleriYukle();
+  }).catch(function () {
+    yaz('op-mesaj', 'Bağlantı kurulamadı. İnterneti kontrol edip tekrar dene.');
+  }).then(function () {
+    dugme.disabled = false;
+    dugme.textContent = 'Panoya ekle';
+  });
+});
+
+
 // ─────────── ÖĞRETMEN: ÖDEV LİSTESİ ───────────
 
+var ogretmenPanosu = null;   // { esik, dersler, icerikler, siniflar, odevler }
+
+// Öğrencilerin panoya eklediği ve öğretmenin verdiği ders ödevleri.
+function ogretmenPanosuYukle() {
+  return arkaUc('ogretmenOdevPanosu').then(function (c) {
+    if (!c.tamam) throw new Error(c.hata);
+    ogretmenPanosu = c.pano;
+    ogretmenPanosunuCiz();
+  }).catch(function () {
+    document.getElementById('ogretmen-pano').innerHTML = '<p class="mesaj">Ders ödevleri yüklenemedi.</p>';
+  });
+}
+
+function ogretmenPanosunuCiz() {
+  var liste = ogretmenPanosu.odevler;
+  function sec(durum, gecti) {
+    return liste.filter(function (o) { return o.durum === durum && (gecti === undefined || o.gecti === gecti); });
+  }
+  var istenen = sec('ogretmende');
+  yaz('m-odev-sayi', istenen.length);
+  document.getElementById('m-odev-sayi').classList.toggle('gizli', !istenen.length);
+  yaz('p-pano-sayi', istenen.length);
+  document.getElementById('p-pano-kutu').classList.toggle('gizli', !istenen.length);
+
+  var kutu = document.getElementById('ogretmen-pano');
+  kutu.innerHTML = '';
+  function bolum(baslik, odevler, kapali) {
+    var ic = document.createElement('div');
+    ic.className = 'liste iki-sutun';
+    odevler.forEach(function (o) { ic.appendChild(ogretmenPanoKarti(o)); });
+    var dis = document.createElement(kapali ? 'details' : 'div');
+    if (!kapali) dis.className = 'liste';
+    dis.innerHTML = kapali ? '<summary>' + baslik + ' (' + odevler.length + ')</summary>' : '<h3>' + baslik + '</h3>';
+    if (!odevler.length) ic.innerHTML = '<p class="soluk">Yayında ders ödevi yok.</p>';
+    dis.appendChild(ic);
+    kutu.appendChild(dis);
+  }
+  if (istenen.length) bolum('⚠ Düzeltme istenen ödevler', istenen);
+  bolum('Ders ödevleri', sec('yayinda', false));
+  if (sec('onayda').length) bolum('Öğrenci onayı bekleyenler', sec('onayda'), true);
+  if (sec('yayinda', true).length) bolum('Günü geçen ders ödevleri', sec('yayinda', true), true);
+}
+
+function ogretmenPanoKarti(o) {
+  var etiket = o.durum === 'yayinda' ? o.yapan + ' / ' + o.kisi + ' yaptı' : (o.durum === 'ogretmende' ? 'Düzeltme istendi' : 'Onay bekliyor');
+  var kart = panoKarti(o, '', etiket, o.durum === 'ogretmende' ? 'gecti' : 'bekliyor');
+  kart.insertAdjacentHTML('beforeend', '<p class="soluk kucuk">' + guvenli(o.sinif) + ' · Ekleyen: ' + guvenli(o.ekleyen) +
+    (o.durum === 'yayinda' ? '' : ' · Onay ' + o.onay + ' · Düzeltme ' + o.duzeltme) + '</p>');
+  var satir = document.createElement('div');
+  satir.className = 'dugme-satir';
+  var duz = kucukDugme(o.durum === 'yayinda' ? '✏️ Düzenle' : '✏️ Düzenle ve yayınla', 'ikincil');
+  duz.addEventListener('click', function () { dersOdeviFormunuAc(o); });
+  var sil = kucukDugme('Sil', 'tehlike');
+  var m = document.createElement('p');
+  m.className = 'mesaj';
+  emin(sil, 'Sil', function () {
+    sil.disabled = true;
+    sil.textContent = 'Siliniyor…';
+    arkaUc('dersOdeviSil', { no: o.no, onay: 'SİL' }).then(function (c) {
+      if (!c.tamam) { sil.disabled = false; sil.textContent = 'Sil'; m.textContent = c.hata; return; }
+      return ogretmenPanosuYukle();
+    }).catch(function () { sil.disabled = false; sil.textContent = 'Sil'; m.textContent = 'Bağlantı kurulamadı.'; });
+  });
+  satir.appendChild(duz);
+  satir.appendChild(sil);
+  kart.appendChild(satir);
+  kart.appendChild(m);
+  return kart;
+}
+
 function ogretmenOdevleriYukle() {
+  ogretmenPanosuYukle();
   arkaUc('odevListesi').then(function (c) {
     var kutu = document.getElementById('ogretmen-odevler');
     if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
@@ -675,7 +935,85 @@ function odevMesaj(m) { yaz('o-mesaj', m || ''); }
 
 var duzenlenenOdev = null;   // ödev düzenleniyorsa o ödev, yeni ödevde null
 
-document.getElementById('odev-ver-ac').addEventListener('click', function () { odevFormunuAc(null); });
+document.getElementById('odev-ver-ac').addEventListener('click', function () {
+  odevFormunuAc(null);
+  dersOdeviFormunuAc(null);
+});
+
+// Yeni ödevde tür seçilir (ders ödevi / soru çözme ödevi); düzenlemede yalnız ilgili form açılır.
+function odevTuruSec(tur, secimAcik) {
+  document.getElementById('o-tur-secim').classList.toggle('gizli', !secimAcik);
+  document.getElementById('ders-odevi-formu').classList.toggle('gizli', tur !== 'ders');
+  document.getElementById('odev-formu').classList.toggle('gizli', tur !== 'soru');
+  document.querySelectorAll('[data-odev-tur]').forEach(function (d) {
+    d.classList.toggle('secili', d.dataset.odevTur === tur);
+    d.setAttribute('aria-pressed', d.dataset.odevTur === tur);
+  });
+}
+document.querySelectorAll('[data-odev-tur]').forEach(function (d) {
+  d.addEventListener('click', function () { odevTuruSec(d.dataset.odevTur, true); });
+});
+
+var duzenlenenDersOdevi = null;
+
+function dersOdeviFormunuAc(odev) {
+  duzenlenenDersOdevi = odev;
+  document.getElementById('ders-odevi-formu').reset();
+  odevTuruSec('ders', !odev);
+  yaz('o-baslik', odev ? 'Ödevi düzenle' : 'Ödev ver');
+  yaz('do-gonder', !odev ? 'Ödevi gönder' : (odev.durum === 'yayinda' ? 'Değişiklikleri kaydet' : 'Kaydet ve yayınla'));
+  yaz('do-bilgi', odev ? odev.sinif + ' · Ekleyen: ' + odev.ekleyen : '');
+  yaz('do-mesaj', '');
+  var t = document.getElementById('do-teslim');
+  t.min = isoGun(new Date());
+  t.value = odev ? odev.teslimGun : isoGun(new Date(Date.now() + 7 * 864e5));
+  document.getElementById('do-metin').value = odev ? odev.aciklama : '';
+  document.getElementById('do-sinif-alani').classList.toggle('gizli', !!odev);
+  ekranGoster('ekran-odev-ver');
+  window.scrollTo(0, 0);
+  function doldur() {
+    var p = ogretmenPanosu;
+    if (!p) { yaz('do-mesaj', 'Dersler ve sınıflar yüklenemedi. Geri dönüp tekrar açın.'); return; }
+    secenekleriDoldur('do-ders', p.dersler, 'Ders seçin…', odev && odev.ders);
+    secenekleriDoldur('do-icerik', p.icerikler, 'İçerik seçin…', odev && odev.icerik);
+    var kutu = document.getElementById('do-siniflar');
+    kutu.innerHTML = p.siniflar.length ? '' : '<p class="soluk">Sınıfı kayıtlı öğrenci yok.</p>';
+    p.siniflar.forEach(function (s) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'cip secilebilir';
+      d.dataset.sinif = s.ad;
+      d.setAttribute('aria-pressed', 'false');
+      d.innerHTML = guvenli(s.ad) + ' <b>' + s.kisi + '</b>';
+      d.addEventListener('click', function () { d.setAttribute('aria-pressed', d.classList.toggle('secili')); });
+      kutu.appendChild(d);
+    });
+  }
+  if (ogretmenPanosu) doldur(); else ogretmenPanosuYukle().then(doldur);
+}
+
+document.getElementById('ders-odevi-formu').addEventListener('submit', function (olay) {
+  olay.preventDefault();
+  var odev = duzenlenenDersOdevi, veri = dersOdeviAlanlari('do');
+  if (!veri) return;
+  if (odev) veri.no = odev.no;
+  else {
+    veri.siniflar = Array.prototype.map.call(document.querySelectorAll('#do-siniflar .secili'), function (d) { return d.dataset.sinif; });
+    if (!veri.siniflar.length) return yaz('do-mesaj', 'En az bir sınıf seçin.');
+  }
+  var dugme = document.getElementById('do-gonder'), yazi = dugme.textContent;
+  dugme.disabled = true;
+  dugme.textContent = 'Kaydediliyor…';
+  arkaUc(odev ? 'dersOdeviGuncelle' : 'dersOdeviVer', veri).then(function (c) {
+    if (!c.tamam) { yaz('do-mesaj', c.hata); return; }
+    ekranaGit('ekran-odevler');
+  }).catch(function () {
+    yaz('do-mesaj', 'Bağlantı kurulamadı. İnterneti kontrol edip tekrar deneyin.');
+  }).then(function () {
+    dugme.disabled = false;
+    dugme.textContent = yazi;
+  });
+});
 
 // Ödev formu: odev verilirse düzenleme (alanlar dolu gelir), verilmezse yeni ödev.
 function odevFormunuAc(odev) {
@@ -699,6 +1037,7 @@ function odevFormunuAc(odev) {
   document.querySelector('input[name="kime"][value="' + (secerek ? 'SEC' : 'TÜMÜ') + '"]').checked = true;
   document.getElementById('o-ogrenciler').classList.toggle('gizli', !secerek);
   odevMesaj('');
+  odevTuruSec('soru', !odev);
   ekranGoster('ekran-odev-ver');
   window.scrollTo(0, 0);
   ogrencileriYukle(secerek ? odev.kime : []);

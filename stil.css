@@ -464,3 +464,20 @@ body.panolu .geri[data-git="ekran-ogretmen"] { display: none; }
 .yenilik-tarih { flex: none; font-size: 12px; font-weight: 700; color: var(--zemin); background: var(--neon); border-radius: 8px; padding: 2px 7px; margin-top: 1px; }
 .yenilik b { display: block; font-size: 14px; }
 .yenilik small { display: block; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+
+/* Ödev Panosu */
+.form textarea {
+  background: var(--kart); border: 2px solid transparent; border-radius: 14px; color: var(--metin);
+  padding: 14px; font: inherit; font-size: 16px; font-weight: 400; outline: none; resize: vertical; width: 100%;
+}
+.form textarea:focus { border-color: var(--mor); }
+.form.kart input, .form.kart select, .form.kart textarea { background: #ffffff14; }
+.form.kart select option { background: #2A2148; }
+button.kart.bekleyen > span:first-child small { display: block; margin-top: 2px; }
+.kart.hatirlatma { border: 1px solid #C6F43266; }
+.kart .aciklama { overflow-wrap: anywhere; white-space: pre-line; }
+.kart.gecmis { opacity: .75; }
+#ogretmen-pano { display: flex; flex-direction: column; gap: 12px; }
+#ogretmen-pano summary { cursor: pointer; font-weight: 700; margin-bottom: 12px; }
+.kart.odev .mesaj:empty { display: none; }
+.kart.odev .dugme-satir .kucuk-dugme { padding: 10px 14px; }
