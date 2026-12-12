@@ -24,8 +24,7 @@ body {
 
 .giris { min-height: 100vh; justify-content: center; align-items: center; text-align: center; }
 .logo {
-  width: 220px; background: #fff; border-radius: 28px; padding: 14px 18px;
-  box-shadow: 0 0 48px #7C5CFF77;
+  width: 250px; max-width: 72vw; filter: drop-shadow(0 0 26px #7C5CFF66);
 }
 .logo img { display: block; width: 100%; height: auto; }
 h1 { font-size: 34px; line-height: 1.1; font-weight: 900; }
@@ -278,6 +277,7 @@ body.menulu .ekran { padding-bottom: 96px; }
 @media print {
   body { background: #fff !important; color: #111 !important; }
   body * { visibility: hidden; }
+  body::before { display: none; }
   #ekran-rapor, #ekran-rapor * { visibility: visible; }
   #ekran-rapor { position: absolute; left: 0; top: 0; width: 100%; max-width: none; padding: 0; }
   .baski-gizle, .alt-menu { display: none !important; }
@@ -439,7 +439,7 @@ body.panolu .geri[data-git="ekran-ogretmen"] { display: none; }
   .pano-menu button { padding: 11px 14px; border-radius: 14px; font-size: 15px; background: none; }
   .pano-menu button span { flex: 1; text-align: left; }
   .pano-menu .pano-marka { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 8px 12px; margin-bottom: 10px; }
-  .pano-marka b { font-size: 26px; font-weight: 900; color: var(--neon); letter-spacing: 1px; }
+  .pano-marka img { display: block; width: 104px; height: auto; margin-bottom: 6px; }
   .pano-marka small { font-size: 12px; }
   .pano-alt { margin-top: auto; flex-direction: column; gap: 4px; padding-top: 14px; border-top: 1px solid #ffffff14; }
   body.panolu .ekran { padding: 30px 32px; }
@@ -550,3 +550,33 @@ button:not(:disabled), summary { cursor: pointer; }
 #kl-bekleyen .dugme-satir { align-items: center; }
 #kl-bekleyen a { color: var(--neon); }
 #kl-formu input, #kl-kitap-formu input { flex: 1 1 220px; }
+
+/* ───────── BÖLÜM ARKA PLANLARI ─────────
+   Bölüm adı body[data-zemin]'den gelir (uygulama.js › ZEMINLER). Görseller: logo/site_gorselleri.py üretir.
+   Üst çizim sağ üst köşede, alt çizim alt kenarda; ayrı katman olduğu için kaydırınca yerinde kalır. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-repeat: no-repeat; background-image: var(--zu), var(--za);
+  background-position: right top, var(--zh, left) bottom;
+  background-size: var(--zut, 130px) auto, max(100%, var(--zat, 390px)) auto;
+}
+body.menulu::before { bottom: calc(62px + env(safe-area-inset-bottom)); }
+body.panolu::before { top: 108px; }
+@media (min-width: 700px) {
+  body::before { opacity: 1; background-size: var(--zum, 230px) auto, var(--zam, 760px) auto; }
+}
+@media (min-width: 1000px) { body.panolu::before { top: 0; left: 232px; } }
+body[data-zemin="giris"] { --zu: url(zemin/giris-ust.webp); --za: url(zemin/giris-alt.webp); --zh: left; --zut: 140px; --zum: 230px; --zat: 390px; --zam: 760px; }
+body[data-zemin="ana"] { --zu: url(zemin/ana-ust.webp); --za: url(zemin/ana-alt.webp); --zh: right; --zut: 120px; --zum: 220px; --zat: 390px; --zam: 760px; }
+body[data-zemin="odev"] { --zu: url(zemin/odev-ust.webp); --za: url(zemin/odev-alt.webp); --zh: left; --zut: 112px; --zum: 200px; --zat: 390px; --zam: 760px; }
+body[data-zemin="soru"] { --zu: url(zemin/soru-ust.webp); --za: url(zemin/soru-alt.webp); --zh: left; --zut: 180px; --zum: 300px; --zat: 390px; --zam: 760px; }
+body[data-zemin="deneme"] { --zu: url(zemin/deneme-ust.webp); --za: url(zemin/deneme-alt.webp); --zh: right; --zut: 108px; --zum: 190px; --zat: 390px; --zam: 760px; }
+body[data-zemin="kitap"] { --zu: url(zemin/kitap-ust.webp); --za: url(zemin/kitap-alt.webp); --zh: left; --zut: 170px; --zum: 290px; --zat: 390px; --zam: 760px; }
+body[data-zemin="gecmis"] { --zu: url(zemin/gecmis-ust.webp); --za: url(zemin/gecmis-alt.webp); --zh: left; --zut: 130px; --zum: 230px; --zat: 390px; --zam: 760px; }
+body[data-zemin="o-genel"] { --zu: url(zemin/o-genel-ust.webp); --za: url(zemin/o-genel-alt.webp); --zh: left; --zut: 230px; --zum: 460px; --zat: 820px; --zam: 1300px; }
+body[data-zemin="o-ogrenci"] { --zu: url(zemin/o-ogrenci-ust.webp); --za: url(zemin/o-ogrenci-alt.webp); --zh: right; --zut: 140px; --zum: 260px; --zat: 820px; --zam: 1300px; }
+body[data-zemin="o-odev"] { --zu: url(zemin/o-odev-ust.webp); --za: url(zemin/o-odev-alt.webp); --zh: center; --zut: 125px; --zum: 230px; --zat: 820px; --zam: 1300px; }
+body[data-zemin="o-kitap"] { --zu: url(zemin/o-kitap-ust.webp); --za: url(zemin/o-kitap-alt.webp); --zh: left; --zut: 105px; --zum: 200px; --zat: 820px; --zam: 1300px; }
+body[data-zemin="o-deneme"] { --zu: url(zemin/o-deneme-ust.webp); --za: url(zemin/o-deneme-alt.webp); --zh: right; --zut: 110px; --zum: 200px; --zat: 820px; --zam: 1300px; }
+body[data-zemin="o-onay"] { --zu: url(zemin/o-onay-ust.webp); --za: url(zemin/o-onay-alt.webp); --zh: center; --zut: 95px; --zum: 170px; --zat: 820px; --zam: 1300px; }
+body[data-zemin="o-rapor"] { --zu: url(zemin/o-rapor-ust.webp); --za: url(zemin/o-rapor-alt.webp); --zh: center; --zut: 125px; --zum: 230px; --zat: 820px; --zam: 1300px; }

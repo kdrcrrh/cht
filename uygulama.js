@@ -37,8 +37,18 @@ function ekranGoster(id) {
   pm.querySelectorAll('button[data-git]').forEach(function (d) {
     d.classList.toggle('secili', d.dataset.git === PANO_EKRANLARI[id]);
   });
+  document.body.dataset.zemin = ZEMINLER[panoda ? PANO_EKRANLARI[id] : id] || 'giris';
   if (panoda) window.scrollTo(0, 0);
 }
+// Bölüm → arka plan çizimi (stil.css › BÖLÜM ARKA PLANLARI). Listede olmayan ekran giriş çizimini alır.
+var ZEMINLER = {
+  'ekran-ogrenci': 'ana', 'ekran-odevlerim': 'odev', 'ekran-odev-panosu': 'odev', 'ekran-soru': 'soru',
+  'ekran-denemeler': 'deneme', 'ekran-deneme': 'deneme', 'ekran-kitaplar': 'kitap', 'ekran-kitap': 'kitap',
+  'ekran-gecmis': 'gecmis', 'ekran-sonuc': 'gecmis',
+  'ekran-ogretmen': 'o-genel', 'ekran-siniflar': 'o-ogrenci', 'ekran-odevler': 'o-odev', 'ekran-kaynaklar': 'o-kitap',
+  'ekran-o-kitaplar': 'o-kitap', 'ekran-o-denemeler': 'o-deneme', 'ekran-onaylar': 'o-onay', 'ekran-ayarlar': 'o-onay',
+  'ekran-rapor': 'o-rapor'
+};
 // Pano ekranı → menüde hangi bölümün parlayacağı
 var PANO_EKRANLARI = {
   'ekran-ogretmen': 'ekran-ogretmen', 'ekran-siniflar': 'ekran-siniflar', 'ekran-sinif': 'ekran-siniflar',
