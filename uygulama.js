@@ -44,6 +44,7 @@ var PANO_EKRANLARI = {
   'ekran-ogretmen': 'ekran-ogretmen', 'ekran-siniflar': 'ekran-siniflar', 'ekran-sinif': 'ekran-siniflar',
   'ekran-detay': 'ekran-siniflar', 'ekran-odevler': 'ekran-odevler', 'ekran-odev-ver': 'ekran-odevler',
   'ekran-kaynaklar': 'ekran-kaynaklar', 'ekran-kaynak': 'ekran-kaynaklar', 'ekran-o-kitaplar': 'ekran-o-kitaplar',
+  'ekran-kitap-listesi': 'ekran-o-kitaplar',
   'ekran-o-denemeler': 'ekran-o-denemeler', 'ekran-rapor': 'ekran-rapor', 'ekran-onaylar': 'ekran-onaylar',
   'ekran-ayarlar': 'ekran-ayarlar'
 };
@@ -132,6 +133,7 @@ function ekranaGit(id) {
   if (id === 'ekran-gecmis') gecmisiYukle();
   if (id === 'ekran-denemeler') denemeleriYukle();
   if (id === 'ekran-kitaplar') kitaplariYukle();
+  if (id === 'ekran-kitap-listesi') kitapListesiEkrani();
   if (id === 'ekran-rapor') raporSecenekleriYukle();
   if (id === 'ekran-ogretmen') { yenilikleriGoster('yenilik-ogretmen', 'ogretmen'); paneliYukle(); ogretmenOdevleriYukle(); }
   if (id === 'ekran-sinif') { sinifiCiz(); paneliYukle().then(sinifiCiz); }
@@ -1420,6 +1422,10 @@ function panelKitaplariCiz() {
   var kutu = document.getElementById('p-kitaplar');
   var ozet = document.getElementById('p-kitap-ozet');
   var hepsi = (panelVerisi && panelVerisi.kitaplar) || [];
+  var istek = (panelVerisi && panelVerisi.yayineviIstegi) || 0;
+  var ac = document.getElementById('p-kitap-listesi-ac');
+  ac.textContent = istek ? '🔔 ' + istek + ' yayınevi isteği bekliyor' : '📋 Kitap ve yayınevi listesi';
+  ac.classList.toggle('ikincil', !istek);
   var okuyor = hepsi.filter(function (k) { return k.durum === 'Okuyor'; });
   var ayBasi = new Date(); ayBasi.setDate(1); ayBasi.setHours(0, 0, 0, 0);
   var buAyBiten = hepsi.filter(function (k) { return k.durum === 'Bitti' && k.bitisMs >= ayBasi.getTime(); });
@@ -1450,7 +1456,8 @@ function panelKitaplariCiz() {
       : 'Sayfa ' + x.okunan + ' / ' + x.toplam + (x.guncellemeMs ? ' · ' + kisaZaman(x.guncellemeMs) : '');
     satir.innerHTML =
       '<div class="odev-ust"><b>' + guvenli(x.kitap) + '</b>' + sag + '</div>' +
-      '<small class="soluk">' + guvenli(x.ad) + (x.sinif ? ' · ' + guvenli(x.sinif) : '') + (x.yazar ? ' · ' + guvenli(x.yazar) : '') + '</small>' +
+      '<small class="soluk">' + guvenli(x.ad) + (x.sinif ? ' · ' + guvenli(x.sinif) : '') + (x.yazar ? ' · ' + guvenli(x.yazar) : '') + (x.yayinevi ? ' · ' + guvenli(x.yayinevi) : '') + '</small>' +
+      (x.kontrol && x.kontrol.durum ? '<small class="' + (x.kontrol.durum === 'tavsiye' ? 'neon' : 'eksik') + '">' + (x.kontrol.durum === 'tavsiye' ? '⭐ ' : '⚠ ') + guvenli(x.kontrol.not) + '</small>' : '') +
       (x.durum === 'Okuyor' ? '<div class="cubuk-yatay"><i style="width:' + x.yuzde + '%"></i></div>' : '') +
       '<small class="soluk">' + guvenli(alt) + '</small>' +
       (x.yorum ? '<small>“' + guvenli(x.yorum) + '”</small>' : '');
@@ -2576,7 +2583,7 @@ function kitaplariCiz(k) {
     var kart = document.createElement('section');
     kart.className = 'kart kitap-kart';
     kart.innerHTML = '<div class="odev-ust"><b>' + guvenli(x.kitap) + '</b><b class="neon">%' + x.yuzde + '</b></div>' +
-      (x.yazar ? '<p class="soluk kucuk">' + guvenli(x.yazar) + '</p>' : '') +
+      (x.yazar || x.yayinevi ? '<p class="soluk kucuk">' + guvenli([x.yazar, x.yayinevi].filter(Boolean).join(' · ')) + '</p>' : '') +
       '<div class="cubuk-yatay"><i style="width:' + x.yuzde + '%"></i></div>' +
       '<p class="soluk kucuk">Sayfa ' + x.okunan + ' / ' + x.toplam + ' · ' + x.baslama + ' tarihinde başladın' +
       (x.guncelleme ? ' · son güncelleme ' + x.guncelleme : '') + '</p>';
@@ -2684,6 +2691,75 @@ function kitapSilIstegi(no, dugme) {
   }).catch(function () { dugme.disabled = false; });
 }
 
+// ── Yayınevi seçimi: yalnız izin verilenler ──
+var kitapListesi = null;
+
+// Arama için: büyük/küçük harf ve Türkçe harf farkı gözetilmez.
+function aramaSade(m) {
+  return String(m || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').trim();
+}
+
+function cipDugme(yazi, is) {
+  var d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'cip secilebilir';
+  d.textContent = yazi;
+  d.addEventListener('click', is);
+  return d;
+}
+
+function yayineviHazirla() {
+  document.getElementById('kt-yayinevi-liste').innerHTML = '';
+  arkaUc('kitapListesi').then(function (c) {
+    if (!c.tamam) return yaz('kt-mesaj', c.hata);
+    kitapListesi = c.liste;
+    yayineviOner();
+    var kutu = document.getElementById('kt-oneriler');
+    kutu.innerHTML = '';
+    kitapListesi.tavsiye.forEach(function (t) {
+      kutu.appendChild(cipDugme(t[0] + (t[1] ? ' · ' + t[1] : ''), function () {
+        document.getElementById('kt-ad').value = t[0];
+        document.getElementById('kt-yazar').value = t[1];
+        window.scrollTo(0, 0);
+      }));
+    });
+  }).catch(function () { yaz('kt-mesaj', 'Yayınevi listesi yüklenemedi. Geri dönüp yeniden dene.'); });
+}
+
+// Yazılan ad listede birebir varsa listedeki yazımını verir.
+function seciliYayinevi() {
+  var a = aramaSade(document.getElementById('kt-yayinevi').value);
+  return ((kitapListesi && kitapListesi.yayinevleri) || []).filter(function (y) { return aramaSade(y) === a; })[0] || '';
+}
+
+function yayineviOner() {
+  var giris = document.getElementById('kt-yayinevi'), kutu = document.getElementById('kt-yayinevi-liste');
+  var a = aramaSade(giris.value);
+  kutu.innerHTML = '';
+  if (!kitapListesi || !a) return;
+  if (seciliYayinevi()) { kutu.innerHTML = '<span class="cip dogru">✓ İzin verilen yayınevi</span>'; return; }
+  // Önce adı böyle başlayanlar, sonra içinde geçenler
+  var uyan = kitapListesi.yayinevleri.filter(function (y) { return aramaSade(y).indexOf(a) !== -1; })
+    .sort(function (x, y) { return (aramaSade(x).indexOf(a) ? 1 : 0) - (aramaSade(y).indexOf(a) ? 1 : 0); });
+  uyan.slice(0, 8).forEach(function (y) {
+    kutu.appendChild(cipDugme(y, function () { giris.value = y; yaz('kt-mesaj', ''); yayineviOner(); }));
+  });
+  if (a.length < 2 || uyan.length > 8) return;
+  var ad = giris.value.trim();
+  var sor = kucukDugme('Listede yok, öğretmenime sor', 'ikincil');
+  sor.addEventListener('click', function () {
+    sor.disabled = true;
+    arkaUc('yayineviIste', { ad: ad }).then(function (c) {
+      if (!c.tamam) { sor.disabled = false; return yaz('kt-mesaj', c.hata); }
+      if (c.sonuc.durum === 'İZİNLİ') { yaz('kt-mesaj', 'Bu yayınevine izin var. Listeden seçebilirsin.'); return yayineviHazirla(); }
+      sor.textContent = 'Öğretmenine soruldu ✓';
+      yaz('kt-mesaj', '“' + ad + '” öğretmenine soruldu. İzin verince kitabı ekleyebilirsin.');
+    }).catch(function () { sor.disabled = false; yaz('kt-mesaj', 'Bağlantı kurulamadı.'); });
+  });
+  kutu.appendChild(sor);
+}
+document.getElementById('kt-yayinevi').addEventListener('input', yayineviOner);
+
 document.getElementById('kitap-ekle-ac').addEventListener('click', function () {
   document.getElementById('kitap-formu').reset();
   var bugun = isoGun(new Date());
@@ -2691,6 +2767,7 @@ document.getElementById('kitap-ekle-ac').addEventListener('click', function () {
   document.getElementById('kt-baslama').max = bugun;
   yaz('kt-mesaj', '');
   ekranGoster('ekran-kitap');
+  yayineviHazirla();
   window.scrollTo(0, 0);
 });
 
@@ -2699,11 +2776,13 @@ document.getElementById('kitap-formu').addEventListener('submit', function (e) {
   var veri = {
     kitap: document.getElementById('kt-ad').value.trim(),
     yazar: document.getElementById('kt-yazar').value.trim(),
+    yayinevi: seciliYayinevi(),
     toplam: Number(document.getElementById('kt-toplam').value),
     baslama: document.getElementById('kt-baslama').value,
     okunan: Number(document.getElementById('kt-okunan').value) || 0
   };
   if (veri.kitap.length < 2) return yaz('kt-mesaj', 'Kitabın adını yaz.');
+  if (!veri.yayinevi) return yaz('kt-mesaj', 'Yayınevini yazıp çıkan listeden seç.');
   if (!(veri.toplam >= 1 && veri.toplam <= 5000 && Math.round(veri.toplam) === veri.toplam)) return yaz('kt-mesaj', 'Kitabın toplam sayfa sayısını yaz.');
   if (!veri.baslama) return yaz('kt-mesaj', 'Başlama tarihini seç.');
   if (veri.okunan < 0 || veri.okunan > veri.toplam) return yaz('kt-mesaj', 'Bulunduğun sayfa 0 ile ' + veri.toplam + ' arasında olmalı.');
@@ -2738,6 +2817,92 @@ function kitapKartiHtml(k) {
   }).join('');
   return h;
 }
+
+// ── Öğretmen › Kitap ve yayınevi listesi ──
+var KITAP_KAYNAKLARI = [
+  ['MEB Okul Kütüphaneleri Yönetmeliği (23.11.2024): kitap seçme ölçütleri', 'https://resmigazete.gov.tr/eskiler/2024/11/20241123-1.htm'],
+  ['MEB 100 Temel Eser uygulamasını kaldırdı (2018)', 'https://bianet.org/haber/milli-egitim-bakanligi-100-temel-eser-uygulamasini-sona-erdirdi-203702'],
+  ['MEB: kapatılan yayınevlerinin okullardan ayıklanması (2016)', 'https://www.gazeteduvar.com.tr/gundem/2016/08/14/meb-29-yayinevine-ait-tum-kitaplari-yasakladi'],
+  ['Türkiye Yayıncılar Birliği üye listesi', 'https://turkyaybir.org.tr/uyelerimiz/']
+];
+
+function kitapListesiEkrani() {
+  yaz('kl-mesaj', '');
+  arkaUc('kitapListesi').then(function (c) {
+    if (!c.tamam) return yaz('kl-mesaj', c.hata);
+    kitapListesiCiz(c.liste);
+  }).catch(function () { yaz('kl-mesaj', 'Bağlantı kurulamadı.'); });
+}
+
+function yayineviKararIstegi(ad, izin, dugme) {
+  if (dugme) dugme.disabled = true;
+  arkaUc('yayineviKarar', { ad: ad, izin: izin }).then(function (c) {
+    if (dugme) dugme.disabled = false;
+    if (!c.tamam) return yaz('kl-mesaj', c.hata);
+    document.getElementById('kl-ad').value = '';
+    yaz('kl-mesaj', '“' + ad + '” ' + (izin ? 'izin verilenlere eklendi.' : 'kapatıldı; öğrenciler seçemez.'));
+    kitapListesiCiz(c.liste);
+  }).catch(function () { if (dugme) dugme.disabled = false; yaz('kl-mesaj', 'Bağlantı kurulamadı.'); });
+}
+
+function listeBolumu(baslik, aciklama, satirlar) {
+  return '<details class="kart liste-kart"><summary>' + baslik + ' <span class="soluk">(' + satirlar.length + ')</span></summary>' +
+    '<p class="soluk kucuk">' + aciklama + '</p><ul>' + satirlar.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></details>';
+}
+
+function kaynakBagi(adres) {
+  return /^https:\/\//.test(adres || '') ? ' <a href="' + guvenli(adres) + '" target="_blank" rel="noopener">kaynak</a>' : '';
+}
+
+function kitapListesiCiz(l) {
+  var bek = document.getElementById('kl-bekleyen');
+  bek.innerHTML = '';
+  (l.bekleyen || []).forEach(function (b) {
+    var kart = document.createElement('section');
+    kart.className = 'kart';
+    kart.innerHTML = '<b>' + guvenli(b.ad) + '</b><p class="soluk kucuk">' + guvenli(b.isteyen) + ' bu yayınevinden kitap eklemek istiyor.</p>';
+    var satir = document.createElement('div');
+    satir.className = 'dugme-satir';
+    var ver = kucukDugme('İzin ver'), verme = kucukDugme('İzin verme', 'ikincil');
+    ver.addEventListener('click', function () { yayineviKararIstegi(b.ad, true, ver); });
+    verme.addEventListener('click', function () { yayineviKararIstegi(b.ad, false, verme); });
+    satir.appendChild(ver);
+    satir.appendChild(verme);
+    kart.appendChild(satir);
+    bek.appendChild(kart);
+  });
+
+  var kitapSatiri = function (m) {
+    return '<b>' + guvenli(m.ad) + '</b>' + (m.yazar ? ' · ' + guvenli(m.yazar) : '') + (m.yayinevi ? ' · ' + guvenli(m.yayinevi) : '') +
+      '<br><small class="soluk">' + guvenli(m.tarih) + '</small>' + kaynakBagi(m.kaynak);
+  };
+  var html = listeBolumu('✅ İzin verilen yayınevleri', 'Kamu kurumlarının yayınları, Türkiye Yayıncılar Birliği üyeleri ve sizin izin verdikleriniz. Üyelik bakanlık onayı anlamına gelmez.', l.yayinevleri.map(guvenli));
+  if (l.kapatilan && l.kapatilan.length) html += listeBolumu('🚫 Sizin kapattıklarınız', 'Öğrenciler seçemez. Yeniden açmak için adını yukarıya yazıp “İzin ver”e basın.', l.kapatilan.map(guvenli));
+  html += listeBolumu('⭐ MEB 100 Temel Eser', 'MEB 2004’te liselere önerdi, 2018’de listeyi yürürlükten kaldırdı. Yasak değil; bugün yalnız eski bir öneri. “Anayurt Oteli” (Yusuf Atılgan) 2008’de listeden çıkarıldı.',
+    l.tavsiye.map(function (t) { return guvenli(t[0]) + (t[1] ? ' <small class="soluk">' + guvenli(t[1]) + '</small>' : ''); }));
+  html += listeBolumu('🔞 18 yaş altına uygun bulunmayan kitaplar', 'Muzır Neşriyat Kurulu kararları. Yetişkine satışı serbest, okula giremez; öğrenci ekleyemez. Basına yansıyanlardan derlendi, tam liste değildir.', l.muzir.map(kitapSatiri));
+  html += listeBolumu('⛔ Kapatılan yayınevleri', '2016’da KHK ile kapatıldı; MEB yayınlarının okullardan ayıklanmasını istedi. “Kaynak Yayınları” adıyla bugün çalışan başka bir yayınevi de var; ona izin vermek isterseniz adını “Kaynak Yayınları Analiz” gibi ayırt edici yazın.', l.kapaliYayinevleri.map(guvenli));
+  html += listeBolumu('⛔ Kapatılan dergiler', '2016’da aynı kararla kapatılan dergiler. Öğrenci dergi ekleyemediği için yalnız bilgi amaçlıdır.', l.kapaliDergiler.map(guvenli));
+  html += listeBolumu('⚖️ Kararı mahkemece iptal edilenler', 'Önce uygunsuz bulundu, sonra mahkeme kararı kaldırdı. Serbesttir, engellenmez.', l.iptal.map(kitapSatiri));
+  html += listeBolumu('🔗 Kaynaklar', 'Tarama tarihi: 12.12.2026.', KITAP_KAYNAKLARI.map(function (k) { return guvenli(k[0]) + kaynakBagi(k[1]); }));
+  // Açık bölümler, izin verince yeniden çizilirken kapanmasın
+  var kutu = document.getElementById('kl-listeler'), acik = [];
+  kutu.querySelectorAll('details').forEach(function (d) { if (d.open) acik.push(d.querySelector('summary').firstChild.textContent); });
+  kutu.innerHTML = html;
+  kutu.querySelectorAll('details').forEach(function (d) { d.open = acik.indexOf(d.querySelector('summary').firstChild.textContent) !== -1; });
+}
+
+document.getElementById('kl-formu').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var ad = document.getElementById('kl-ad').value.trim();
+  if (ad.length < 2) return yaz('kl-mesaj', 'Yayınevinin adını yazın.');
+  yayineviKararIstegi(ad, true, e.target.querySelector('[type=submit]'));
+});
+document.getElementById('kl-kapat').addEventListener('click', function () {
+  var ad = document.getElementById('kl-ad').value.trim();
+  if (ad.length < 2) return yaz('kl-mesaj', 'Yayınevinin adını yazın.');
+  yayineviKararIstegi(ad, false, this);
+});
 
 
 // ─────────── RAPORLAR (öğretmen) ───────────

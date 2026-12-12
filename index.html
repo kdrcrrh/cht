@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png">
-  <link rel="stylesheet" href="stil.css?v=20261212b">
+  <link rel="stylesheet" href="stil.css?v=20261212c">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -261,6 +261,9 @@
     <form id="kitap-formu" class="form" novalidate>
       <label>Kitabın adı <input id="kt-ad" maxlength="120" placeholder="ör. Küçük Prens" autocomplete="off"></label>
       <label>Yazarı <input id="kt-yazar" maxlength="80" placeholder="ör. Antoine de Saint-Exupéry" autocomplete="off"></label>
+      <label>Yayınevi <small class="soluk">(yaz, çıkan listeden seç)</small>
+        <input id="kt-yayinevi" maxlength="60" placeholder="ör. Can Yayınları" autocomplete="off"></label>
+      <div id="kt-yayinevi-liste" class="cipler"></div>
       <label>Toplam sayfa <input id="kt-toplam" type="number" min="1" max="5000" inputmode="numeric" placeholder="ör. 96"></label>
       <label>Başlama tarihi <input id="kt-baslama" type="date"></label>
       <label>Şu an kaçıncı sayfadasın? <small class="soluk">(yeni başladıysan boş bırak)</small>
@@ -268,6 +271,11 @@
       <p class="mesaj" id="kt-mesaj"></p>
       <button type="submit" class="ana-dugme" id="kt-kaydet">Kaydet</button>
     </form>
+    <details class="kart liste-kart">
+      <summary>💡 Ne okusam? 100 Temel Eser</summary>
+      <p class="soluk kucuk">Millî Eğitim Bakanlığının 2004-2018 arasında liseler için önerdiği liste. Dokunduğun kitap yukarıdaki forma yazılır.</p>
+      <div id="kt-oneriler" class="cipler"></div>
+    </details>
   </main>
 
   <!-- 10) GEÇMİŞİM -->
@@ -489,7 +497,8 @@
 
   <!-- 7d) ÖĞRETMEN › KİTAPLAR -->
   <main id="ekran-o-kitaplar" class="ekran pano gizli">
-    <header class="ust"><div><p class="soluk">Pano</p><h2>📖 Okunan kitaplar</h2></div></header>
+    <header class="ust"><div><p class="soluk">Pano</p><h2>📖 Okunan kitaplar</h2></div>
+      <button type="button" id="p-kitap-listesi-ac" class="kucuk-dugme ikincil" data-git="ekran-kitap-listesi">📋 Kitap ve yayınevi listesi</button></header>
     <div id="p-kitap-ozet" class="cipler"></div>
     <div id="p-kitap-filtre" class="cipler">
       <button type="button" class="cip secilebilir secili" data-filtre="Okuyor">Okunanlar</button>
@@ -497,6 +506,27 @@
       <button type="button" class="cip secilebilir" data-filtre="">Tümü</button>
     </div>
     <div id="p-kitaplar" class="liste iki-sutun"></div>
+  </main>
+
+  <!-- 7d2) ÖĞRETMEN › KİTAP VE YAYINEVİ LİSTESİ -->
+  <main id="ekran-kitap-listesi" class="ekran pano gizli">
+    <header class="ust">
+      <button class="geri" data-git="ekran-o-kitaplar">← Geri</button>
+      <h2>Kitap ve yayınevi listesi</h2>
+      <span></span>
+    </header>
+    <p class="soluk">Öğrenci kitap eklerken yalnız izin verilen yayınevlerinden seçebilir. Bakanlıkların yayımladığı bir “onaylı yayınevleri” listesi yok; buradaki liste kamu kurumları ile Türkiye Yayıncılar Birliği üyelerinden oluşur ve son söz sizindir.</p>
+    <div id="kl-bekleyen"></div>
+    <section class="kart">
+      <b>Yayınevine izin ver ya da kapat</b>
+      <form id="kl-formu" class="satir-form" novalidate>
+        <input id="kl-ad" maxlength="60" placeholder="Yayınevinin adı" autocomplete="off" aria-label="Yayınevinin adı">
+        <button type="submit" class="kucuk-dugme">İzin ver</button>
+        <button type="button" class="kucuk-dugme tehlike" id="kl-kapat">Kapat</button>
+      </form>
+      <p class="mesaj kucuk" id="kl-mesaj"></p>
+    </section>
+    <div id="kl-listeler" class="liste"><p class="soluk">Yükleniyor…</p></div>
   </main>
 
   <!-- 7e) ÖĞRETMEN › DENEMELER -->
@@ -732,7 +762,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js"></script>
-  <script src="yenilikler.js?v=20261212a"></script>
-  <script src="uygulama.js?v=20261212b"></script>
+  <script src="yenilikler.js?v=20261212c"></script>
+  <script src="uygulama.js?v=20261212c"></script>
 </body>
 </html>

@@ -11,6 +11,10 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-12', kim: 'ogrenci', baslik: 'Kitap eklerken yayınevi',
+    metin: 'Kitabının yayınevini listeden seç; listede yoksa öğretmenine tek dokunuşla sor. Ne okuyacağına karar veremezsen 100 Temel Eser de orada.' },
+  { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Kitap ve yayınevi denetimi',
+    metin: 'Öğrenciler yalnız izin verilen yayınevlerinden kitap ekleyebiliyor; listeyi Kitaplar bölümünden görüp değiştirebilirsiniz.' },
   { tarih: '2026-12-12', kim: 'ogrenci', baslik: 'Ödev Panosu',
     metin: 'Sınıfına verilen ödevleri panoya ekle; yeterli arkadaşın onaylayınca ödev herkesin ana sayfasında hatırlatma olur.' },
   { tarih: '2026-12-12', kim: 'ogretmen', baslik: 'Ödev Panosu ve ders ödevi',

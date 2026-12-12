@@ -510,3 +510,13 @@ button:not(:disabled), summary { cursor: pointer; }
   button:hover, .foto-kutu:hover { transform: none !important; }
   .donuyor .yenile-ok { animation: none; }
 }
+
+/* Kitap ve yayınevi listesi */
+.liste-kart summary { font-weight: 800; }
+.liste-kart ul { margin: 8px 0 0; padding-left: 20px; max-height: 55vh; overflow-y: auto; }
+.liste-kart li { margin: 5px 0; overflow-wrap: anywhere; }
+.liste-kart li a { color: var(--neon); font-size: 13px; }
+.liste-kart .cipler { margin-top: 10px; }
+#kt-yayinevi-liste:empty { display: none; }
+#kl-formu { flex-wrap: wrap; margin-top: 8px; }
+#kl-formu input { flex: 1 1 220px; }
