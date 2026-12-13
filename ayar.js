@@ -4,5 +4,14 @@
 // Google Cloud > Google Auth Platform > İstemciler > Web istemcisi kimliği
 var GOOGLE_CLIENT_ID = '660142167156-9q1ojnci41gkurk8798pf8ocl8qoc714.apps.googleusercontent.com';
 
-// Apps Script > Dağıt > Web uygulaması adresi (/exec ile biter)
+// Arka uç Cloudflare'de: sflife.com.tr/cht/api
+// Site eski adresten (github.io) açıldıysa: yeni sunucuya gerçekten ulaşılıyorsa doğrudan o kullanılır,
+// ulaşılamıyorsa istekler aşağıdaki Google köprüsünden geçer (aynı veri, biraz daha yavaş).
 var ARKA_UC = 'https://script.google.com/macros/s/AKfycbxyyNsf97h4OuzzzMqGzc3ANXdjlC-ce_EZLd1r2Y1d64yO42gnbCJBDYf_c41SjfGkbQ/exec';
+if (location.hostname === 'sflife.com.tr') {
+  ARKA_UC = '/cht/api';
+} else {
+  fetch('https://sflife.com.tr/cht/api').then(function (c) { return c.json(); }).then(function (y) {
+    if (y.mesaj === 'CHT arka ucu çalışıyor.') ARKA_UC = 'https://sflife.com.tr/cht/api';
+  }).catch(function () { /* köprüyle devam */ });
+}

@@ -11,6 +11,8 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-13', kim: 'herkes', baslik: 'Yeni adres, daha hızlı sistem',
+    metin: 'CHT artık sflife.com.tr/cht adresinde ve kendi sunucusunda çalışıyor; eski adres de açık.' },
   { tarih: '2026-12-12', kim: 'herkes', baslik: 'Yeni logo ve arka planlar',
     metin: 'CHT’nin logosu yenilendi; her bölümün artık kendi konusunu anlatan bir arka planı var.' },
   { tarih: '2026-12-12', kim: 'herkes', baslik: 'Geçmiş günü girme',
