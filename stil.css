@@ -481,7 +481,7 @@ body.panolu .geri[data-git="ekran-ogretmen"] { display: none; }
 .kvkk li { position: relative; padding-left: 22px; font-size: 13px; line-height: 1.4; color: var(--soluk); }
 .kvkk li::before { content: "✓"; position: absolute; left: 2px; top: 0; color: var(--neon); font-weight: 900; }
 .kvkk li b { color: var(--metin); }
-.kvkk .not { margin: 0 14px 14px; padding: 9px 11px; border-radius: 10px; background: #FF7A9A18; border-left: 3px solid var(--pembe); font-size: 12.5px; color: var(--soluk); }
+.kvkk .not { margin: 0 14px 14px; padding: 9px 11px; border-radius: 10px; background: #7C5CFF18; border-left: 3px solid var(--mor); font-size: 12.5px; color: var(--soluk); }
 .guvenceler .tumu { text-align: center; }
 
 /* Yeni eklenen özellikler */
