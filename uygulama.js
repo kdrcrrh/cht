@@ -2678,7 +2678,8 @@ function denemeleriCiz(liste) {
   Object.keys(denemeTurleri).forEach(function (tur) {
     var l = liste.filter(function (x) { return x.tur === tur; }).slice(0, 10).reverse();
     if (!l.length) return;
-    var enCok = denemeTurleri[tur].reduce(function (t, d) { return t + d[1]; }, 0);
+    var varsayilan = denemeTurleri[tur].reduce(function (t, d) { return t + d[1]; }, 0);
+    var toplamSoru = function (x) { return x.dersler.reduce(function (t, d) { return t + (d.soru || 0); }, 0) || varsayilan; };
     var son = l[l.length - 1].net, ilk = l[0].net, fark = Math.round((son - ilk) * 100) / 100;
     var kart = document.createElement('section');
     kart.className = 'kart';
@@ -2688,7 +2689,7 @@ function denemeleriCiz(liste) {
         (fark > 0 ? '▲ +' : fark < 0 ? '▼ ' : '= ') + fark + ' net</span>' : '') + '</div>' +
       '<div class="grafik">' + l.map(function (x) {
         return '<div class="cubuk-sutun"><small>' + Math.round(x.net) + '</small>' +
-          '<div class="cubuk" style="--boy:' + Math.max(3, Math.round(Math.max(0, x.net) / enCok * 100)) + '"><div class="cubuk-dogru" style="height:100%"></div></div>' +
+          '<div class="cubuk" style="--boy:' + Math.max(3, Math.round(Math.max(0, x.net) / toplamSoru(x) * 100)) + '"><div class="cubuk-dogru" style="height:100%"></div></div>' +
           '<small class="soluk">' + x.tarih.slice(0, 5) + '</small></div>';
       }).join('') + '</div>';
     ozet.appendChild(kart);
@@ -2744,9 +2745,11 @@ document.getElementById('dn-tur').addEventListener('change', denemeDersleriniCiz
 function denemeDersleriniCiz() {
   var dersler = denemeTurleri[document.getElementById('dn-tur').value] || [];
   document.getElementById('dn-dersler').innerHTML =
-    '<div class="dn-satir baslik"><span>Ders</span><span>Doğru</span><span>Yanlış</span><span>Net</span></div>' +
+    '<p class="soluk kucuk">Soru sayıları en sık görülen değerlerle gelir; yayının farklıysa değiştir.</p>' +
+    '<div class="dn-satir baslik"><span>Ders</span><span>Soru</span><span>Doğru</span><span>Yanlış</span><span>Net</span></div>' +
     dersler.map(function (d, i) {
-      return '<div class="dn-satir"><span>' + guvenli(d[0]) + ' <small class="soluk">(' + d[1] + ')</small></span>' +
+      return '<div class="dn-satir"><span>' + guvenli(d[0]) + '</span>' +
+        '<input type="number" min="1" max="100" inputmode="numeric" value="' + d[1] + '" data-i="' + i + '" data-tur="s" aria-label="' + guvenli(d[0]) + ' soru sayısı">' +
         '<input type="number" min="0" max="' + d[1] + '" inputmode="numeric" data-i="' + i + '" data-tur="d">' +
         '<input type="number" min="0" max="' + d[1] + '" inputmode="numeric" data-i="' + i + '" data-tur="y">' +
         '<b class="neon" id="dn-net-' + i + '">0</b></div>';
@@ -2758,13 +2761,14 @@ function denemeGirdileri() {
   var dersler = denemeTurleri[document.getElementById('dn-tur').value] || [];
   return dersler.map(function (d, i) {
     var al = function (t) { return Number(document.querySelector('#dn-dersler input[data-i="' + i + '"][data-tur="' + t + '"]').value) || 0; };
-    return { ad: d[0], soru: d[1], d: al('d'), y: al('y') };
+    return { ad: d[0], soru: al('s'), d: al('d'), y: al('y') };
   });
 }
 
 function denemeNetleriniGuncelle() {
   var toplamNet = 0;
   denemeGirdileri().forEach(function (x, i) {
+    ['d', 'y'].forEach(function (t) { document.querySelector('#dn-dersler input[data-i="' + i + '"][data-tur="' + t + '"]').max = x.soru; });
     var net = Math.round((x.d - x.y / 4) * 100) / 100;
     toplamNet += net;
     var hucre = document.getElementById('dn-net-' + i);
@@ -2783,11 +2787,13 @@ document.getElementById('deneme-formu').addEventListener('submit', function (e) 
     ad: document.getElementById('dn-ad').value.trim(),
     tarih: document.getElementById('dn-tarih').value,
     yer: yer ? yer.value : '',
-    dersler: denemeGirdileri().map(function (x) { return { d: x.d, y: x.y }; })
+    dersler: denemeGirdileri().map(function (x) { return { soru: x.soru, d: x.d, y: x.y }; })
   };
   if (!veri.ad) return yaz('dn-mesaj', 'Denemenin adını yaz (ör. yayın adı).');
   if (!veri.tarih) return yaz('dn-mesaj', 'Tarihi seç.');
   if (!veri.yer) return yaz('dn-mesaj', 'Okulda mı evde mi çözdüğünü seç.');
+  var gecersiz = denemeGirdileri().filter(function (x) { return !(Number.isInteger(x.soru) && x.soru >= 1 && x.soru <= 100); })[0];
+  if (gecersiz) return yaz('dn-mesaj', gecersiz.ad + ': soru sayısı 1 ile 100 arasında olmalı.');
   var asan = denemeGirdileri().filter(function (x) { return x.d + x.y > x.soru; })[0];
   if (asan) return yaz('dn-mesaj', asan.ad + ': doğru + yanlış en çok ' + asan.soru + ' olabilir.');
   var dugme = document.getElementById('dn-kaydet');
