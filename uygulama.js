@@ -89,8 +89,7 @@ function kimimBen() {
   mesaj('Kontrol ediliyor…');
   arkaUc('ben').then(function (c) {
     if (!c.tamam) {
-      cikis();
-      mesaj(c.hata);
+      cikis(c.hata);
       return;
     }
     mesaj('');
@@ -129,18 +128,32 @@ function sinifKapaliGoster(s) {
   ekranGoster('ekran-sinif-kapali');
 }
 
-function cikis() {
+// Sayfa baştan yüklenir: önceki kişinin ekranda ya da bellekte kalan hiçbir bilgisi (liste, şifre, fotoğraf) kalmaz.
+// not: yeniden açılan giriş ekranında görünecek yazı
+function cikis(not) {
   token = '';
   benim = null;
   sessionStorage.removeItem('token');
   localStorage.removeItem('oturum');
   document.getElementById('kayit-formu').reset();   // ortak cihazda önceki kişinin bilgisi kalmasın
   if (window.google) google.accounts.id.disableAutoSelect();
+  document.getElementById('d-s-sonuc').textContent = '';
   ekranGoster('ekran-giris');
+  if (not) sessionStorage.setItem('giris-notu', not);
+  location.replace(location.pathname);
 }
 
+// Çıkıştan sonra yeniden açılan sayfada nedeni göster.
+mesaj(sessionStorage.getItem('giris-notu'));
+sessionStorage.removeItem('giris-notu');
+
 document.querySelectorAll('[data-cikis]').forEach(function (d) {
-  d.addEventListener('click', cikis);
+  d.addEventListener('click', function () { cikis(); });
+});
+
+// Şifreyle girilmişse başka sekmede çıkış yapılınca bu sekme de kapanır.
+window.addEventListener('storage', function (olay) {
+  if (sifreOturumu() && (olay.key === 'oturum' || olay.key === null) && !localStorage.getItem('oturum')) cikis();
 });
 
 // data-git="ekran-..." olan düğmeler o ekrana götürür.
@@ -190,7 +203,7 @@ document.getElementById('kayit-formu').addEventListener('submit', function (olay
     if (c.sinifKapali && c.ogrenci) { sinifKapaliGoster(c.ogrenci); return; }
     if (!c.tamam) { yaz('k-mesaj', c.hata); return; }
     document.getElementById('kayit-formu').reset();
-    kimimBen();   // bilgiler uyuştuysa ana sayfaya, şüpheliyse "onay bekleniyor" ekranına
+    kimimBen();   // "onay bekleniyor" ekranına
   }).catch(function () {
     yaz('k-mesaj', 'Bağlantı kurulamadı. İnterneti kontrol edip tekrar dene.');
   }).then(function () {
@@ -562,8 +575,7 @@ document.getElementById('soru-formu').addEventListener('submit', function (olay)
   if (!veri.onay) return formMesaj('Kaydetmek için fotoğrafların sorumluluğunu kabul eden kutuyu işaretle.');
 
   if (!tokenTaze() && sifreOturumu()) {
-    cikis();
-    mesaj('Oturum süren doldu. Tekrar giriş yap.');
+    cikis('Oturum süren doldu. Tekrar giriş yap.');
     return;
   }
   if (!tokenTaze()) {
@@ -1710,7 +1722,7 @@ function sinifiCiz() {
 }
 
 
-// Üyelik onayı bekleyenler: bilgiler okul listesiyle uyuşmadı ya da başka Gmail'de kayıtlı.
+// Üyelik onayı bekleyenler: her yeni kayıt. b.uyusuyor: bilgiler okul listesiyle aynı, başka Gmail'de kayıtlı değil.
 function bekleyenleriCiz(liste) {
   var kutu = document.getElementById('p-bekleyenler');
   document.getElementById('p-bekleyen-kutu').classList.toggle('gizli', !liste.length);
@@ -1726,7 +1738,7 @@ function bekleyenleriCiz(liste) {
       '<b>' + guvenli(b.ad) + '</b>' +
       '<small class="soluk">' + guvenli([b.sinif || 'Sınıf yok', 'No ' + (b.no || '—'), b.gmail].join(' · ')) + '</small>' +
       (b.tarih ? '<small class="soluk">Başvuru: ' + guvenli(b.tarih) + '</small>' : '') +
-      '<small class="eksik">⚠ ' + guvenli(b.not || 'Şüpheli kayıt') + '</small>' +
+      (b.uyusuyor ? '<small class="neon">✓ ' : '<small class="eksik">⚠ ') + guvenli(b.not || 'Şüpheli kayıt') + '</small>' +
       (b.resmi ? '<small class="soluk">Onaylarsan listedeki adıyla açılır: <b>' + guvenli(b.resmi) + '</b></small>' : '') +
       '<div class="dugme-satir">' +
       '<button type="button" class="kucuk-dugme" data-is="uyelikOnayla">✓ Onayla</button>' +
@@ -1933,6 +1945,7 @@ function yonetimiDoldur(d) {
 }
 
 function yonetimiKapat() {
+  document.getElementById('d-s-sonuc').textContent = '';   // verilen şifre sayfada kalmasın
   document.getElementById('d-sifre').classList.add('gizli');
   document.getElementById('d-duzenle').classList.add('gizli');
   document.getElementById('d-sil').classList.add('gizli');
