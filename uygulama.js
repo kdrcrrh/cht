@@ -99,6 +99,8 @@ function kimimBen() {
     if (k.rol === 'ogretmen') {
       document.getElementById('ogretmen-ad').textContent = k.ad;
       ekranaGit('ekran-ogretmen');
+    } else if (k.rol === 'izleyici') {
+      izleyiciAc(k);
     } else if (k.rol === 'kayitsiz') {
       yaz('k-gmail', k.gmail);
       if (k.sira) {
@@ -1414,6 +1416,7 @@ function ogrenciListesiCiz() {
 // ── Pano › Ayarlar ──
 function ayarlariYukle(deneme) {
   deneme = deneme || 0;
+  if (!deneme) ogretmenHesaplariYukle();
   arkaUc('panoAyarlari').then(function (c) {
     var kutu = document.getElementById('ay-liste');
     if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
@@ -1708,13 +1711,70 @@ function siniflariCiz(kutuId) {
   });
 }
 
+// Panodaki altı kutunun rakamları, bir öğrenci grubu için (panel biçimindeki öğrenciler).
+function sinifRakamlari(ogrenciler, kitaplar) {
+  var hSoru = 0, hDogru = 0;
+  ogrenciler.forEach(function (s) {
+    hSoru += s.haftaSoru || 0;
+    hDogru += s.haftaDogru !== undefined ? s.haftaDogru : Math.round((s.haftaSoru || 0) * (s.haftaYuzde || 0) / 100);
+  });
+  return { ogrenciSayisi: ogrenciler.length,
+           bugunGiren: ogrenciler.filter(function (s) { return s.bugunKayit > 0; }).length,
+           bugunSoru: ogrenciler.reduce(function (t, s) { return t + (s.bugunSoru || 0); }, 0),
+           haftaSoru: hSoru, haftaYuzde: hSoru ? Math.round(hDogru / hSoru * 100) : null,
+           uyari: ogrenciler.filter(function (s) { return s.uyari; }).length,
+           kitap: kitaplar.filter(function (k) { return k.durum === 'Okuyor'; }).length };
+}
+
+// Altı kutu (o: sinifRakamlari ya da sunucunun kpi nesnesi)
+function kpiHtml(o) {
+  function kutu(baslik, deger, sinif) {
+    return '<div class="kart kpi"><small class="soluk">' + baslik + '</small><p class="buyuk' + (sinif ? ' ' + sinif : '') + '">' + deger + '</p></div>';
+  }
+  return kutu('Bugün kayıt giren', '<span class="neon">' + Number(o.bugunGiren) + '</span><span class="soluk kucuk"> / ' + Number(o.ogrenciSayisi) + '</span>') +
+    kutu('Bugün çözülen soru', Number(o.bugunSoru), 'neon') +
+    kutu('7 gün soru', Number(o.haftaSoru)) +
+    kutu('7 gün doğruluk', o.haftaYuzde === null || o.haftaYuzde === undefined ? '–' : '%' + Number(o.haftaYuzde), 'neon') +
+    kutu('Uyarı alan öğrenci', Number(o.uyari), 'eksik') +
+    kutu('Şu an okunan kitap', Number(o.kitap));
+}
+
 // Sınıf ekranı: o sınıfın öğrencileri (uyarılılar üstte, kapalılar altta — panel sırası; gelmeyenler en sonda).
+// Panodaki altı kutunun rakamları, bir öğrenci grubu için (panel biçimindeki öğrenciler).
+function sinifRakamlari(ogrenciler, kitaplar) {
+  var hSoru = 0, hDogru = 0;
+  ogrenciler.forEach(function (s) {
+    hSoru += s.haftaSoru || 0;
+    hDogru += s.haftaDogru !== undefined ? s.haftaDogru : Math.round((s.haftaSoru || 0) * (s.haftaYuzde || 0) / 100);
+  });
+  return { ogrenciSayisi: ogrenciler.length,
+           bugunGiren: ogrenciler.filter(function (s) { return s.bugunKayit > 0; }).length,
+           bugunSoru: ogrenciler.reduce(function (t, s) { return t + (s.bugunSoru || 0); }, 0),
+           haftaSoru: hSoru, haftaYuzde: hSoru ? Math.round(hDogru / hSoru * 100) : null,
+           uyari: ogrenciler.filter(function (s) { return s.uyari; }).length,
+           kitap: kitaplar.filter(function (k) { return k.durum === 'Okuyor'; }).length };
+}
+
+// Altı kutu (o: sinifRakamlari ya da sunucunun kpi nesnesi)
+function kpiHtml(o) {
+  function kutu(baslik, deger, sinif) {
+    return '<div class="kart kpi"><small class="soluk">' + baslik + '</small><p class="buyuk' + (sinif ? ' ' + sinif : '') + '">' + deger + '</p></div>';
+  }
+  return kutu('Bugün kayıt giren', '<span class="neon">' + Number(o.bugunGiren) + '</span><span class="soluk kucuk"> / ' + Number(o.ogrenciSayisi) + '</span>') +
+    kutu('Bugün çözülen soru', Number(o.bugunSoru), 'neon') +
+    kutu('7 gün soru', Number(o.haftaSoru)) +
+    kutu('7 gün doğruluk', o.haftaYuzde === null || o.haftaYuzde === undefined ? '–' : '%' + Number(o.haftaYuzde), 'neon') +
+    kutu('Uyarı alan öğrenci', Number(o.uyari), 'eksik') +
+    kutu('Şu an okunan kitap', Number(o.kitap));
+}
+
 function sinifiCiz() {
   if (!panelVerisi || !acikSinif) return;
   var g = listedekiler().filter(function (s) { return sinifAdi(s) === acikSinif; });
   yaz('s-baslik', acikSinif);
   var gelen = g.filter(function (s) { return !s.gelmedi; });
   var acik = gelen.filter(function (s) { return !s.kapali; });
+  document.getElementById('s-kpi').innerHTML = kpiHtml(sinifRakamlari(acik, (panelVerisi.kitaplar || []).filter(function (k) { return (k.sinif || 'Sınıfsız') === acikSinif; })));
   yaz('s-ozet', g.length + ' öğrenci · ' + gelen.length + ' kayıtlı · ' + (g.length - gelen.length) + ' henüz gelmedi · bugün ' + acik.filter(function (s) { return s.bugunKayit; }).length +
     ' kişi kayıt girdi · ' + acik.reduce(function (t, s) { return t + (s.bugunSoru || 0); }, 0) + ' soru');
   var kutu = document.getElementById('s-ogrenciler');
@@ -2403,7 +2463,7 @@ document.getElementById('sifre-formu').addEventListener('submit', function (e) {
   e.preventDefault();
   var gmail = document.getElementById('s-gmail').value.trim();
   var sifre = document.getElementById('s-sifre').value;
-  if (!gmail || !sifre) { mesaj('Gmail adresini ve şifreni yaz.'); return; }
+  if (!gmail || !sifre) { mesaj('Gmail adresini (ya da kullanıcı adını) ve şifreni yaz.'); return; }
   var dugme = document.getElementById('s-gonder');
   dugme.disabled = true;
   mesaj('Kontrol ediliyor…');
@@ -2422,6 +2482,123 @@ document.getElementById('sifre-formu').addEventListener('submit', function (e) {
 document.getElementById('s-unuttum').addEventListener('click', function () {
   mesaj('Yukarıdaki "Google ile oturum açın" düğmesiyle gir, sonra 🔑 düğmesinden yeni şifre belirle.');
 });
+
+
+// ─────────── ÖĞRETMEN HESABI (yalnız görüntüleme) ───────────
+
+// Rolü "izleyici" olan öğretmen: önce taahhüt (+ ilk şifre değişimi), sonra pano.
+function izleyiciAc(k) {
+  if (!k.onayli || k.ilkSifre) {
+    yaz('oo-ad', k.ad);
+    document.getElementById('oo-sifre-alani').classList.toggle('gizli', !k.ilkSifre);
+    document.getElementById('oo-formu').reset();
+    yaz('oo-mesaj', '');
+    ekranGoster('ekran-oo');
+    return;
+  }
+  ekranGoster('ekran-izleyici');
+  izleyiciYukle();
+}
+
+// Google ile girip listede olmayan Gmail: öğretmense hesabını bağlar.
+document.getElementById('k-ogretmenim').addEventListener('click', function () {
+  yaz('ob-gmail', benim ? benim.gmail : '');
+  document.getElementById('ob-formu').reset();
+  yaz('ob-mesaj', sifreOturumu() ? 'Kullanıcı adınızla girdiniz; bu adım yalnız Google ile girişte gerekir.' : '');
+  ekranGoster('ekran-ob');
+});
+
+document.getElementById('ob-formu').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var kadi = document.getElementById('ob-kadi').value.trim(), sifre = document.getElementById('ob-sifre').value;
+  if (!kadi || !sifre) { yaz('ob-mesaj', 'Kullanıcı adını ve şifreyi yazın.'); return; }
+  var dugme = document.getElementById('ob-gonder');
+  dugme.disabled = true;
+  yaz('ob-mesaj', 'Kontrol ediliyor…');
+  arkaUc('ogretmenBagla', { kadi: kadi, sifre: sifre }).then(function (c) {
+    if (!c.tamam) { yaz('ob-mesaj', c.hata); return; }
+    document.getElementById('ob-formu').reset();
+    kimimBen();
+  }).catch(function () {
+    yaz('ob-mesaj', 'Bağlantı kurulamadı.');
+  }).then(function () { dugme.disabled = false; });
+});
+
+document.getElementById('oo-formu').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var ilk = benim && benim.ilkSifre;
+  var yeni = document.getElementById('oo-yeni').value, yeni2 = document.getElementById('oo-yeni2').value;
+  if (!document.getElementById('oo-onay').checked) { yaz('oo-mesaj', 'Devam etmek için taahhüdü kabul edin.'); return; }
+  if (ilk && (yeni.length < 8 || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(yeni) || !/\d/.test(yeni))) { yaz('oo-mesaj', 'Yeni şifre en az 8 karakter olmalı, harf ve rakam içermeli.'); return; }
+  if (ilk && yeni !== yeni2) { yaz('oo-mesaj', 'İki şifre aynı değil.'); return; }
+  var dugme = document.getElementById('oo-gonder');
+  dugme.disabled = true;
+  yaz('oo-mesaj', 'Kaydediliyor…');
+  arkaUc('ogretmenOnayla', { onay: true, yeni: ilk ? yeni : '' }).then(function (c) {
+    if (!c.tamam) { yaz('oo-mesaj', c.hata); return; }
+    if (c.sonuc && c.sonuc.token && sifreOturumu()) { token = c.sonuc.token; localStorage.setItem('oturum', token); }
+    document.getElementById('oo-formu').reset();
+    kimimBen();
+  }).catch(function () {
+    yaz('oo-mesaj', 'Bağlantı kurulamadı.');
+  }).then(function () { dugme.disabled = false; });
+});
+
+document.getElementById('iz-yenile').addEventListener('click', izleyiciYukle);
+
+function izleyiciYukle() {
+  yaz('iz-mesaj', 'Yükleniyor…');
+  arkaUc('ogretmenPanosu').then(function (c) {
+    if (!c.tamam) { yaz('iz-mesaj', c.hata); return; }
+    yaz('iz-mesaj', '');
+    izleyiciCiz(c.pano);
+  }).catch(function () {
+    yaz('iz-mesaj', 'Bağlantı kurulamadı.');
+  });
+}
+
+function yuzde(y) { return y === null || y === undefined ? '–' : '%' + Number(y); }
+
+function izleyiciCiz(p) {
+  yaz('iz-ad', p.ad);
+  var so = p.sinifOzeti;
+  document.getElementById('iz-sinif').classList.toggle('gizli', !so);
+  if (so) {
+    yaz('iz-sinif-baslik', 'Sınıfım · ' + so.sinif);
+    document.getElementById('iz-kpi').innerHTML = kpiHtml(so.kpi);
+    yaz('iz-sinif-not', 'Son 7 gün. Liste ada göre sıralıdır; sıralama ya da karşılaştırma değildir.');
+    var liste = so.ogrenciler.slice().sort(function (a, b) { return String(a.ad).localeCompare(String(b.ad), 'tr'); });
+    document.getElementById('iz-ogrenciler').innerHTML = liste.length ? liste.map(function (s) {
+      var durum = s.sessiz ? (s.sessizGun ? s.sessizGun + ' gündür kayıt yok' : 'Henüz kayıt yok') : (s.bugunKayit ? 'Bugün ' + Number(s.bugunSoru) + ' soru' : 'Bugün kayıt yok');
+      return '<div class="kart"><b>' + guvenli(s.ad) + '</b> <span class="soluk kucuk">No ' + guvenli(s.no) + '</span>' +
+        '<p class="soluk kucuk">' + durum + ' · 7 gün: ' + Number(s.haftaSoru || 0) + ' soru, doğruluk ' + yuzde(s.haftaYuzde) +
+        (s.geciken ? ' · <span class="eksik">' + Number(s.geciken) + ' geciken ödev</span>' : '') +
+        (s.uyari ? ' · <span class="eksik">uyarı</span>' : '') + '</p></div>';
+    }).join('') : '<p class="soluk">Bu sınıfta kayıtlı öğrenci yok.</p>';
+  }
+  var bo = p.bransOzeti;
+  document.getElementById('iz-brans').classList.toggle('gizli', !bo);
+  if (bo) {
+    yaz('iz-brans-baslik', 'Branşım · ' + bo.dersler.map(function (d) { return d.ders; }).join(', '));
+    var t = bo.toplam;
+    document.getElementById('iz-brans-toplam').innerHTML =
+      '<p class="etiket">OKUL GENELİ · SON 7 GÜN</p>' +
+      '<p><b class="neon">' + Number(t.haftaSoru) + '</b> soru · doğruluk <b class="neon">' + yuzde(t.haftaYuzde) + '</b> · bugün ' + Number(t.bugunSoru) + ' soru · ' + Number(t.calisan) + ' öğrenci çalıştı</p>' +
+      (bo.dersler.length > 1 ? '<p class="soluk kucuk">' + bo.dersler.map(function (d) { return guvenli(d.ders) + ': ' + Number(d.haftaSoru) + ' soru, ' + yuzde(d.haftaYuzde); }).join(' · ') + '</p>' : '');
+    document.getElementById('iz-brans-tablo').innerHTML = '<tr><th>Sınıf</th><th>Öğrenci</th><th>Çalışan</th><th>7 gün soru</th><th>Doğruluk</th></tr>' +
+      bo.siniflar.map(function (s) {
+        if (s.az) return '<tr><td>' + guvenli(s.sinif) + '</td><td>' + Number(s.ogrenci) + '</td><td colspan="3" class="soluk">az öğrenci, gösterilmez</td></tr>';
+        return '<tr><td>' + guvenli(s.sinif) + '</td><td>' + Number(s.ogrenci) + '</td><td>' + Number(s.calisan) + '</td><td>' + Number(s.haftaSoru) + '</td><td>' + yuzde(s.haftaYuzde) + '</td></tr>';
+      }).join('');
+    yaz('iz-brans-not', 'Yalnız toplamlar görünür, öğrenci adı yoktur. ' + bo.esik + ' öğrenciden az olan sınıfların rakamı gizlidir. Sınıflar arası sıralama yapmayın.');
+    var kk = document.getElementById('iz-konular');
+    kk.classList.toggle('gizli', !bo.konular.length);
+    kk.innerHTML = '<p class="etiket">EN ÇOK ZORLANILAN KONULAR · SON 30 GÜN</p>' + bo.konular.map(function (k) {
+      return '<p>' + guvenli(k.konu) + ' <span class="soluk kucuk">(' + guvenli(k.ders) + ') · ' + Number(k.soru) + ' soru · doğruluk ' + yuzde(k.yuzde) + '</span></p>';
+    }).join('');
+  }
+  if (!so && !bo) yaz('iz-mesaj', 'Hesabınıza henüz sınıf ya da ders tanımlanmadı.');
+}
 
 
 // ─────────── ŞİFRE BELİRLE / DEĞİŞTİR ───────────
@@ -3507,3 +3684,77 @@ function yenilikleriGoster(kutuId, rol) {
       '<div><b>' + guvenli(y.baslik) + '</b><small class="soluk">' + guvenli(y.metin) + '</small></div></div>';
   }).join('');
 }
+
+
+// ─────────── AYARLAR: ÖĞRETMEN HESAPLARI (yönetici) ───────────
+
+function ogretmenHesaplariYukle() {
+  var kutu = document.getElementById('oh-liste');
+  arkaUc('ogretmenHesaplari').then(function (c) {
+    if (!c.tamam) { kutu.innerHTML = '<p class="mesaj">' + guvenli(c.hata) + '</p>'; return; }
+    kutu.innerHTML = c.liste.length ? '' : '<p class="soluk kucuk">Henüz öğretmen hesabı yok.</p>';
+    c.liste.forEach(function (o) {
+      var satir = document.createElement('div');
+      satir.className = 'kart';
+      satir.innerHTML = '<p><b>' + guvenli(o.ad) + '</b> <span class="soluk kucuk">' + guvenli(o.kadi) + '</span>' + (o.aktif ? '' : ' <span class="eksik kucuk">kapalı</span>') + '</p>' +
+        '<p class="soluk kucuk">' + (o.sinif ? 'Sınıf öğretmeni: ' + guvenli(o.sinif) + ' · ' : '') + (o.dersler.length ? 'Branş: ' + guvenli(o.dersler.join(', ')) : 'Branş yok') +
+        ' · ' + (o.onay ? 'Taahhüt verdi' : 'Henüz girmedi') + (o.gmailBagli ? ' · Gmail bağlı' : '') + '</p>';
+      var dugmeler = document.createElement('div');
+      dugmeler.className = 'dugme-satir';
+      var sinifD = kucukDugme('Sınıf', 'ikincil'), sifreD = kucukDugme('Yeni şifre', 'ikincil'),
+          acD = kucukDugme(o.aktif ? 'Kapat' : 'Aç', 'ikincil'), silD = kucukDugme('Sil', 'tehlike');
+      sinifD.addEventListener('click', function () {
+        var yeni = prompt(o.ad + ' hangi sınıfın öğretmeni? (ör. 9/A, değilse boş bırakın)', o.sinif || '');
+        if (yeni === null) return;
+        ohIslem('ogretmenHesabiGuncelle', { kadi: o.kadi, sinif: yeni.trim() });
+      });
+      sifreD.addEventListener('click', function () {
+        arkaUc('ogretmenHesabiSifre', { kadi: o.kadi }).then(function (c) {
+          if (!c.tamam) { yaz('oh-mesaj', c.hata); return; }
+          sifreleriGoster([c.sonuc]);
+          ogretmenHesaplariYukle();
+        }).catch(function () { yaz('oh-mesaj', 'Bağlantı kurulamadı.'); });
+      });
+      acD.addEventListener('click', function () { ohIslem('ogretmenHesabiGuncelle', { kadi: o.kadi, aktif: !o.aktif }); });
+      emin(silD, 'Sil', function () { ohIslem('ogretmenHesabiSil', { kadi: o.kadi, onay: 'SİL' }); });
+      [sinifD, sifreD, acD, silD].forEach(function (d) { dugmeler.appendChild(d); });
+      satir.appendChild(dugmeler);
+      kutu.appendChild(satir);
+    });
+  }).catch(function () { kutu.innerHTML = '<p class="mesaj">Öğretmen hesapları yüklenemedi.</p>'; });
+}
+
+function ohIslem(islem, veri) {
+  yaz('oh-mesaj', 'Kaydediliyor…');
+  arkaUc(islem, veri).then(function (c) {
+    yaz('oh-mesaj', c.tamam ? '✓ Kaydedildi.' : c.hata);
+    if (c.tamam) ogretmenHesaplariYukle();
+  }).catch(function () { yaz('oh-mesaj', 'Bağlantı kurulamadı.'); });
+}
+
+function sifreleriGoster(liste) {
+  document.getElementById('oh-sifreler').classList.toggle('gizli', !liste.length);
+  yaz('oh-sifre-metni', liste.map(function (x) { return x.ad + '\tKullanıcı adı: ' + x.kadi + '\tŞifre: ' + x.sifre; }).join('\n'));
+}
+
+document.getElementById('oh-formu').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var satirlar = document.getElementById('oh-satirlar').value.split('\n').map(function (l) {
+    var p = l.split(/[;\t]/);
+    return { ad: (p[0] || '').trim(), brans: (p[1] || '').trim(), sinif: (p[2] || '').trim() };
+  }).filter(function (x) { return x.ad; });
+  if (!satirlar.length) { yaz('oh-mesaj', 'En az bir satır yazın.'); return; }
+  var dugme = document.getElementById('oh-ekle');
+  dugme.disabled = true;
+  yaz('oh-mesaj', 'Oluşturuluyor…');
+  arkaUc('ogretmenHesabiEkle', { satirlar: satirlar }).then(function (c) {
+    if (!c.tamam) { yaz('oh-mesaj', c.hata); return; }
+    var s = c.sonuc;
+    sifreleriGoster(s.eklenen);
+    yaz('oh-mesaj', s.eklenen.length + ' hesap oluşturuldu.' + (s.atlanan.length ? ' Atlanan: ' + s.atlanan.map(function (a) { return a.ad + ' (' + a.neden + ')'; }).join('; ') : ''));
+    document.getElementById('oh-satirlar').value = '';
+    ogretmenHesaplariYukle();
+  }).catch(function () {
+    yaz('oh-mesaj', 'Bağlantı kurulamadı.');
+  }).then(function () { dugme.disabled = false; });
+});

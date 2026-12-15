@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json?v=2">
   <link rel="icon" href="favicon.png?v=2" type="image/png">
   <link rel="apple-touch-icon" href="simge-192.png?v=2">
-  <link rel="stylesheet" href="stil.css?v=20261214b">
+  <link rel="stylesheet" href="stil.css?v=20261215o">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body data-zemin="giris">
@@ -25,7 +25,7 @@
     <div id="google-dugme"></div>
     <p class="ayrac soluk">ya da şifreyle gir</p>
     <form id="sifre-formu" class="form giris-formu" novalidate>
-      <input id="s-gmail" type="email" inputmode="email" autocomplete="username" placeholder="Gmail adresin" autocapitalize="none">
+      <input id="s-gmail" type="email" inputmode="email" autocomplete="username" placeholder="Gmail adresin ya da kullanıcı adın" autocapitalize="none">
       <input id="s-sifre" type="password" autocomplete="current-password" placeholder="Şifren">
       <button type="submit" class="ana-dugme" id="s-gonder">Şifreyle gir</button>
       <button type="button" class="kucuk-bag duz" id="s-unuttum">Şifremi unuttum / şifrem yok</button>
@@ -36,7 +36,7 @@
       <p class="baslik">Verin senin, güvende.</p>
       <div class="g-izgara">
         <div class="g-kutu"><i>🔒</i><b>Gizli kalır</b><span>Bilgilerin satılmaz, reklamda kullanılmaz, kimseyle paylaşılmaz.</span></div>
-        <div class="g-kutu"><i>👁️</i><b>Sen ve öğretmenin</b><span>Sonuçlarını ve fotoğraflarını başka öğrenci göremez. Ödev Panosu’na yazdıkların sınıfına adsız görünür.</span></div>
+        <div class="g-kutu"><i>👁️</i><b>Sen ve öğretmenlerin</b><span>Sonuçlarını başka öğrenci göremez; sınıf öğretmenin yalnız özetini görür, diğer öğretmenler adsız toplamları. Fotoğraflarını yalnız Cerrah Hoca görür. Ödev Panosu’na yazdıkların sınıfına adsız görünür.</span></div>
         <div class="g-kutu"><i>🌱</i><b>Sıralama yok</b><span>Puan tablosu ve sınıf karşılaştırması yok; yalnız kendinle yarışırsın.</span></div>
         <div class="g-kutu"><i>🛡️</i><b>Güvenli giriş</b><span>Belirlediğin şifreyi kimse göremez, öğretmenin bile.</span></div>
       </div>
@@ -53,6 +53,18 @@
         <p class="not">Veriler öğretmenin Cloudflare hesabında, fotoğraf yedekleri Google Drive’ında durur.</p>
       </details>
       <a class="kucuk-bag tumu" href="gizlilik.html">Gizlilik bildiriminin tamamı →</a>
+    </section>
+    <!-- Tanıtım videoları: geniş ekranda sağda ve solda, telefonda en altta. Kendiliğinden oynamaz.
+         Video dosyaları (tanitim-1.mp4, tanitim-2.mp4 + .jpg kapak) konunca "hidden" kaldırılır, data-src/data-poster → src/poster yapılır. -->
+    <section class="giris-videolar" aria-label="Tanıtım videoları" hidden>
+      <figure class="giris-video sol">
+        <video data-src="tanitim-1.mp4" data-poster="tanitim-1.jpg" preload="none" controls playsinline width="1080" height="1920"></video>
+        <figcaption>CHT nasıl çalışır?</figcaption>
+      </figure>
+      <figure class="giris-video sag">
+        <video data-src="tanitim-2.mp4" data-poster="tanitim-2.jpg" preload="none" controls playsinline width="1080" height="1920"></video>
+        <figcaption>Kaan'ın bir günü</figcaption>
+      </figure>
     </section>
   </main>
 
@@ -79,6 +91,78 @@
       <button type="submit" class="ana-dugme" id="k-gonder">Kaydı tamamla</button>
     </form>
     <a class="kucuk-bag" href="gizlilik.html">Gizlilik</a>
+    <button type="button" class="kucuk-bag duz" id="k-ogretmenim">Öğretmenim, okuldan kullanıcı adı aldım →</button>
+  </main>
+
+  <!-- 1c-2) ÖĞRETMEN: GMAIL'İ HESABA BAĞLA (Google ile ilk giriş) -->
+  <main id="ekran-ob" class="ekran gizli">
+    <header class="ust">
+      <h2>Öğretmen girişi</h2>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <p class="soluk">Giriş yaptığın Gmail: <b id="ob-gmail">—</b></p>
+    <p class="soluk kucuk">Size verilen kullanıcı adını ve şifreyi yazın. Gmail'iniz bir kez bu hesaba bağlanır; sonra Google düğmesiyle de girebilirsiniz.</p>
+    <form id="ob-formu" class="form" novalidate>
+      <label>Kullanıcı adı
+        <input id="ob-kadi" autocomplete="username" autocapitalize="none" maxlength="40" placeholder="ör. a.yilmaz">
+      </label>
+      <label>Şifre
+        <input id="ob-sifre" type="password" autocomplete="current-password" maxlength="64">
+      </label>
+      <p id="ob-mesaj" class="mesaj"></p>
+      <button type="submit" class="ana-dugme" id="ob-gonder">Hesabıma bağla</button>
+    </form>
+  </main>
+
+  <!-- 1c-3) ÖĞRETMEN: GİZLİLİK TAAHHÜDÜ (+ ilk girişte yeni şifre) -->
+  <main id="ekran-oo" class="ekran gizli">
+    <header class="ust">
+      <h2>Hoş geldiniz</h2>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <p><b id="oo-ad">—</b></p>
+    <section class="kart taahhut">
+      <p class="etiket">GİZLİLİK TAAHHÜDÜ</p>
+      <p>Bu hesap yalnız görüntüleme içindir: kayıt ekleyemez, silemez, değiştiremezsiniz.</p>
+      <p>• Gördüğüm öğrenci bilgilerini ve rakamları hiçbir kişi, grup ya da ortamla <b>paylaşmayacağım</b>; ekran görüntüsü almayacağım.</p>
+      <p>• Öğrencilerin başarılarını <b>birbirleriyle karşılaştırmayacağım</b>, sıralama yapmayacağım, sınıf içinde açıklamayacağım.</p>
+      <p>• Bilgileri yalnız öğrencilerime destek olmak için kullanacağım. Kullanıcı adımı ve şifremi kimseyle paylaşmayacağım.</p>
+    </section>
+    <form id="oo-formu" class="form" novalidate>
+      <div id="oo-sifre-alani" class="form gizli">
+        <p class="soluk kucuk">Size verilen şifreyi kendi şifrenizle değiştirin (en az 8 karakter, harf ve rakam).</p>
+        <input id="oo-yeni" type="password" autocomplete="new-password" maxlength="64" placeholder="Yeni şifre">
+        <input id="oo-yeni2" type="password" autocomplete="new-password" maxlength="64" placeholder="Yeni şifre (tekrar)">
+      </div>
+      <label class="onay-kutusu"><input type="checkbox" id="oo-onay"><span>Yukarıdaki taahhüdü okudum, kabul ediyorum.</span></label>
+      <p id="oo-mesaj" class="mesaj"></p>
+      <button type="submit" class="ana-dugme" id="oo-gonder">Kabul ediyorum, devam et</button>
+    </form>
+  </main>
+
+  <!-- 1c-4) ÖĞRETMEN PANOSU (yalnız görüntüleme) -->
+  <main id="ekran-izleyici" class="ekran gizli">
+    <header class="ust">
+      <h2 id="iz-ad">Öğretmen</h2>
+      <button class="cikis" data-cikis>Çıkış</button>
+    </header>
+    <p class="izleyici-bant">Yalnız görüntüleme · Bilgileri paylaşmayın, öğrencileri birbiriyle karşılaştırmayın.</p>
+    <p id="iz-mesaj" class="mesaj"></p>
+    <section id="iz-sinif" class="gizli">
+      <h3 id="iz-sinif-baslik">Sınıfım</h3>
+      <section class="kpi-satir" id="iz-kpi"></section>
+      <p class="soluk kucuk" id="iz-sinif-not"></p>
+      <div id="iz-ogrenciler" class="liste"></div>
+    </section>
+    <section id="iz-brans" class="gizli">
+      <h3 id="iz-brans-baslik">Branşım</h3>
+      <div class="kart" id="iz-brans-toplam"></div>
+      <div class="kart"><table class="tablo-sade" id="iz-brans-tablo"></table></div>
+      <p class="soluk kucuk" id="iz-brans-not"></p>
+      <div class="kart gizli" id="iz-konular"></div>
+    </section>
+    <button class="kucuk-dugme ikincil" id="iz-yenile">Yenile</button>
+    <p class="soluk kucuk">Şifrenizi unutursanız okulda Cerrah Hoca'dan yenisini isteyin.</p>
   </main>
 
   <!-- 1d) ŞİFRE BELİRLE / DEĞİŞTİR -->
@@ -514,6 +598,7 @@
       <h2 id="s-baslik">Sınıf</h2>
     </header>
     <p class="soluk" id="s-ozet"></p>
+    <section class="kpi-satir" id="s-kpi" aria-label="Sınıfın rakamları"></section>
     <div id="s-ogrenciler" class="liste iki-sutun"></div>
   </main>
 
@@ -621,6 +706,20 @@
         <p class="soluk kucuk">Mailler pilot boyunca kapalı. Açmadan önce bu metni birlikte gözden geçireceğiz.</p>
         <p><b id="ay-konu"></b></p>
         <pre id="ay-metin" class="sablon"></pre>
+      </section>
+      <section class="kart widget genis">
+        <div class="widget-ust"><h3>Öğretmen hesapları</h3><small class="soluk">Yalnız görüntüleme</small></div>
+        <p class="soluk kucuk">Her satıra bir öğretmen: <b>Ad Soyad; Branş; Sınıf</b> (sınıf öğretmeni değilse sınıfı boş bırakın). Örnek: <code>Ayşe Yılmaz; Matematik; 9/A</code>. Sınıf öğretmeni kendi sınıfını öğrenci adlarıyla görür; branş öğretmeni yalnız sınıfların toplam rakamlarını görür.</p>
+        <form id="oh-formu" class="form" novalidate>
+          <textarea id="oh-satirlar" rows="4" maxlength="8000" placeholder="Ad Soyad; Branş; Sınıf"></textarea>
+          <button type="submit" class="kucuk-dugme" id="oh-ekle">Hesapları oluştur</button>
+        </form>
+        <p id="oh-mesaj" class="mesaj"></p>
+        <div id="oh-sifreler" class="gizli">
+          <p class="kucuk"><b>Şifreler yalnız şimdi görünür.</b> Kopyalayıp güvenli bir yerde saklayın, her öğretmene kendisininkini verin. İlk girişte değiştirmeleri istenir.</p>
+          <pre class="sifre-listesi" id="oh-sifre-metni"></pre>
+        </div>
+        <div id="oh-liste" class="liste sik"><p class="soluk">Yükleniyor…</p></div>
       </section>
     </div>
   </main>
@@ -817,7 +916,7 @@
   <div id="foto-buyuk" class="foto-buyuk gizli"><img alt=""><p>Kapatmak için dokun</p></div>
 
   <script src="ayar.js?v=20261215a"></script>
-  <script src="yenilikler.js?v=20261215a"></script>
-  <script src="uygulama.js?v=20261215a"></script>
+  <script src="yenilikler.js?v=20261215o"></script>
+  <script src="uygulama.js?v=20261215o"></script>
 </body>
 </html>
