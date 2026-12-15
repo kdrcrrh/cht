@@ -11,6 +11,10 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-15', kim: 'ogretmen', baslik: 'Sınıfın rakamları',
+    metin: 'Panoda bir sınıfa tıklayınca o sınıfın altı özet kutusu da görünür.' },
+  { tarih: '2026-12-15', kim: 'ogretmen', baslik: 'Öğretmen hesapları',
+    metin: 'Ayarlar’dan diğer öğretmenlere yalnız görüntüleme hesabı açabilirsiniz.' },
   { tarih: '2026-12-15', kim: 'herkes', baslik: 'Daha güvenli çıkış',
     metin: 'Çıkış yapınca açık öbür sekmeler de kapanır; adres artık sflife.com.tr/cht.' },
   { tarih: '2026-12-14', kim: 'herkes', baslik: 'Denemede soru sayısı',
