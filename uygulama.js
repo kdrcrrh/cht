@@ -123,7 +123,7 @@ function kimimBen() {
 // Öğrencinin sınıfı henüz açılmadıysa giriş yapamaz, bu uyarıyı görür.
 function sinifKapaliGoster(s) {
   yaz('sk-ad', s.ad);
-  yaz('sk-bilgi', s.sinif + ' · No ' + s.no);
+  yaz('sk-bilgi', (s.sinif ? s.sinif + ' · ' : '') + 'No ' + s.no);
   yaz('sk-gmail', benim ? benim.gmail : '');
   ekranGoster('ekran-sinif-kapali');
 }
@@ -131,10 +131,17 @@ function sinifKapaliGoster(s) {
 // Sayfa baştan yüklenir: önceki kişinin ekranda ya da bellekte kalan hiçbir bilgisi (liste, şifre, fotoğraf) kalmaz.
 // not: yeniden açılan giriş ekranında görünecek yazı
 function cikis(not) {
+  // Şifreyle açılmış oturum sunucuda da kapatılır (sayfa yenilense de istek gider).
+  if (sifreOturumu()) {
+    var govde = JSON.stringify({ islem: 'cikis', token: token, veri: {} });
+    try { if (!navigator.sendBeacon || !navigator.sendBeacon(ARKA_UC, govde)) fetch(ARKA_UC, { method: 'POST', body: govde, keepalive: true }); } catch (e) { /* çevrimdışı */ }
+  }
+  var acikti = !!token;
   token = '';
   benim = null;
   sessionStorage.removeItem('token');
   localStorage.removeItem('oturum');
+  if (acikti) localStorage.setItem('cikis', String(Date.now()));   // öbür sekmeler de çıksın (Google ile girilmiş olsa da)
   document.getElementById('kayit-formu').reset();   // ortak cihazda önceki kişinin bilgisi kalmasın
   if (window.google) google.accounts.id.disableAutoSelect();
   document.getElementById('d-s-sonuc').textContent = '';
@@ -151,9 +158,10 @@ document.querySelectorAll('[data-cikis]').forEach(function (d) {
   d.addEventListener('click', function () { cikis(); });
 });
 
-// Şifreyle girilmişse başka sekmede çıkış yapılınca bu sekme de kapanır.
+// Başka sekmede çıkış yapılınca bu sekme de kapanır (şifreyle ya da Google ile girilmiş olsun).
 window.addEventListener('storage', function (olay) {
-  if (sifreOturumu() && (olay.key === 'oturum' || olay.key === null) && !localStorage.getItem('oturum')) cikis();
+  if (!token) return;
+  if (olay.key === 'cikis' || (sifreOturumu() && (olay.key === 'oturum' || olay.key === null) && !localStorage.getItem('oturum'))) cikis();
 });
 
 // data-git="ekran-..." olan düğmeler o ekrana götürür.
