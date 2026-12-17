@@ -43,44 +43,64 @@ function ekranGoster(id) {
 }
 
 // ─────────── GERİ TUŞU ───────────
-// Her ekran geçişi tarayıcı geçmişine yazılır; telefonun/tarayıcının geri tuşu bir önceki ekrana döner
-// (eskiden sayfadan çıkıp giriş ekranına düşüyordu). Giriş öncesi ekranlar geçmişe yazılmaz.
-// Gidilen ekran bir önceki ekransa (ekrandaki "← Geri", kaydettikten sonra listeye dönüş) yeni kayıt açılmaz,
-// geçmişte bir adım geri gidilir; böylece geri tuşu kaydedilmiş forma tekrar götürmez.
+// Telefonun/tarayıcının geri tuşu uygulama içinde geri gider (eskiden sayfadan çıkıp giriş ekranına düşüyordu).
+// Kural: bir bölümün alt ekranında (ör. Öğrenciler › sınıf › öğrenci detayı) önce bir önceki ekrana,
+// bölümün kendisinde (alt menü / pano menüsü başlıkları) doğrudan Ana sayfa / Genel bakış'a döner.
+// Siteden çıkmadan önceki son durak hep Ana sayfa / Genel bakış'tır.
+// Uygulama kendi yolunu (gecmis.yol) tutar; tarayıcı geçmişinde yalnız iki kayıt kullanılır:
+// sira 0 = ana ekran, sira 1 = şu anki ekran. Geri tuşu sira 1'den 0'a inince yol bir adım kısalır.
 var GECMISSIZ = ['ekran-giris', 'ekran-kayit', 'ekran-bekliyor', 'ekran-sinif-kapali'];
-var gecmis = { sira: 0, yigin: [], bekleyen: null, donuyor: false };
+var ANA_EKRANLAR = ['ekran-ogrenci', 'ekran-ogretmen'];
+var BOLUMLER = ['ekran-odevlerim', 'ekran-denemeler', 'ekran-kitaplar', 'ekran-gecmis',
+  'ekran-siniflar', 'ekran-odevler', 'ekran-kaynaklar', 'ekran-o-kitaplar', 'ekran-o-denemeler',
+  'ekran-rapor', 'ekran-onaylar', 'ekran-ayarlar'];
+var gecmis = { yol: [], bekleyen: false, donuyor: false, k: String(Date.now()) };   // k: bu sayfa açılışının kayıtları
+
+function gecmisKaydi(id, sira) { return { ekran: id, sira: sira, k: gecmis.k }; }
 
 function gecmiseYaz(id) {
   if (gecmis.donuyor || !benim || GECMISSIZ.indexOf(id) !== -1 || !window.history || !history.pushState) return;
-  var st = history.state;
-  if (!st || !st.ekran) {   // girişten sonraki ilk ekran: kök
-    gecmis.sira = 0; gecmis.yigin = [id];
-    history.replaceState({ ekran: id, sira: 0 }, '');
-    return;
-  }
-  if (st.ekran === id) return;
-  if (gecmis.sira > 0 && gecmis.yigin[gecmis.sira - 1] === id) {
-    gecmis.sira--; gecmis.bekleyen = gecmis.sira;
-    history.back();
-    return;
-  }
-  gecmis.sira++;
-  gecmis.yigin.length = gecmis.sira;
-  gecmis.yigin[gecmis.sira] = id;
-  history.pushState({ ekran: id, sira: gecmis.sira }, '');
+  var yol = gecmis.yol;
+  if (!yol.length || ANA_EKRANLAR.indexOf(id) !== -1) gecmis.yol = [id];
+  else if (BOLUMLER.indexOf(id) !== -1) gecmis.yol = [yol[0], id];
+  else if (yol.length >= 2 && yol[yol.length - 2] === id) yol.pop();   // ekrandaki "← Geri" ya da kayıttan sonra listeye dönüş
+  else if (yol[yol.length - 1] !== id) yol.push(id);
+  if (gecmis.yol.length === 1 && gecmis.yol[0] !== id) gecmis.yol = [id];
+  var derin = gecmis.yol.length > 1;
+  var st = history.state, ustte = !!(st && st.k === gecmis.k && st.sira === 1);
+  if (derin && !ustte) history.pushState(gecmisKaydi(id, 1), '');
+  else if (derin) history.replaceState(gecmisKaydi(id, 1), '');
+  else if (ustte) { gecmis.bekleyen = true; history.back(); }   // ana ekrana dönüldü: tarayıcıda da ana kayda in
+  else history.replaceState(gecmisKaydi(id, 0), '');
 }
 
-window.addEventListener('popstate', function (olay) {
-  var st = olay.state;
-  if (!st || !st.ekran || !benim) return;
-  if (gecmis.bekleyen !== null && st.sira === gecmis.bekleyen) { gecmis.bekleyen = null; return; }   // ekran zaten açıldı
-  gecmis.bekleyen = null;
-  gecmis.sira = st.sira;
-  gecmis.yigin[st.sira] = st.ekran;
+function gecmisEkraniAc(id) {
   var foto = document.getElementById('foto-buyuk');
   if (foto) foto.classList.add('gizli');
   gecmis.donuyor = true;
-  try { ekranaGit(st.ekran); } finally { gecmis.donuyor = false; }
+  try { ekranaGit(id); } finally { gecmis.donuyor = false; }
+}
+
+window.addEventListener('popstate', function (olay) {
+  if (!benim) return;
+  var st = olay.state;
+  if (gecmis.bekleyen) {   // uygulamanın kendi yaptığı geri adımı: ekran zaten açık
+    gecmis.bekleyen = false;
+    history.replaceState(gecmisKaydi(gecmis.yol[0], 0), '');
+    return;
+  }
+  if (!st || st.k !== gecmis.k) { history.back(); return; }   // önceki açılıştan kalan kayıt: geçip siteden çık
+  if (st.sira === 1) {   // ileri tuşu
+    gecmis.yol = [gecmis.yol[0], st.ekran];
+    gecmisEkraniAc(st.ekran);
+    return;
+  }
+  // Geri tuşu: yolda bir adım geri. Hâlâ alt ekrandaysa üst kayıt yeniden açılır ki sonraki geri de çalışsın.
+  if (gecmis.yol.length > 1) gecmis.yol.pop();
+  var hedef = gecmis.yol[gecmis.yol.length - 1];
+  if (gecmis.yol.length > 1) history.pushState(gecmisKaydi(hedef, 1), '');
+  else history.replaceState(gecmisKaydi(hedef, 0), '');
+  gecmisEkraniAc(hedef);
 });
 // Bölüm → arka plan çizimi (stil.css › BÖLÜM ARKA PLANLARI). Listede olmayan ekran giriş çizimini alır.
 var ZEMINLER = {
