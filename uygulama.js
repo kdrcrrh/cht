@@ -39,7 +39,49 @@ function ekranGoster(id) {
   });
   document.body.dataset.zemin = ZEMINLER[panoda ? PANO_EKRANLARI[id] : id] || 'giris';
   if (panoda) window.scrollTo(0, 0);
+  gecmiseYaz(id);
 }
+
+// ─────────── GERİ TUŞU ───────────
+// Her ekran geçişi tarayıcı geçmişine yazılır; telefonun/tarayıcının geri tuşu bir önceki ekrana döner
+// (eskiden sayfadan çıkıp giriş ekranına düşüyordu). Giriş öncesi ekranlar geçmişe yazılmaz.
+// Gidilen ekran bir önceki ekransa (ekrandaki "← Geri", kaydettikten sonra listeye dönüş) yeni kayıt açılmaz,
+// geçmişte bir adım geri gidilir; böylece geri tuşu kaydedilmiş forma tekrar götürmez.
+var GECMISSIZ = ['ekran-giris', 'ekran-kayit', 'ekran-bekliyor', 'ekran-sinif-kapali'];
+var gecmis = { sira: 0, yigin: [], bekleyen: null, donuyor: false };
+
+function gecmiseYaz(id) {
+  if (gecmis.donuyor || !benim || GECMISSIZ.indexOf(id) !== -1 || !window.history || !history.pushState) return;
+  var st = history.state;
+  if (!st || !st.ekran) {   // girişten sonraki ilk ekran: kök
+    gecmis.sira = 0; gecmis.yigin = [id];
+    history.replaceState({ ekran: id, sira: 0 }, '');
+    return;
+  }
+  if (st.ekran === id) return;
+  if (gecmis.sira > 0 && gecmis.yigin[gecmis.sira - 1] === id) {
+    gecmis.sira--; gecmis.bekleyen = gecmis.sira;
+    history.back();
+    return;
+  }
+  gecmis.sira++;
+  gecmis.yigin.length = gecmis.sira;
+  gecmis.yigin[gecmis.sira] = id;
+  history.pushState({ ekran: id, sira: gecmis.sira }, '');
+}
+
+window.addEventListener('popstate', function (olay) {
+  var st = olay.state;
+  if (!st || !st.ekran || !benim) return;
+  if (gecmis.bekleyen !== null && st.sira === gecmis.bekleyen) { gecmis.bekleyen = null; return; }   // ekran zaten açıldı
+  gecmis.bekleyen = null;
+  gecmis.sira = st.sira;
+  gecmis.yigin[st.sira] = st.ekran;
+  var foto = document.getElementById('foto-buyuk');
+  if (foto) foto.classList.add('gizli');
+  gecmis.donuyor = true;
+  try { ekranaGit(st.ekran); } finally { gecmis.donuyor = false; }
+});
 // Bölüm → arka plan çizimi (stil.css › BÖLÜM ARKA PLANLARI). Listede olmayan ekran giriş çizimini alır.
 var ZEMINLER = {
   'ekran-ogrenci': 'ana', 'ekran-odevlerim': 'odev', 'ekran-odev-panosu': 'odev', 'ekran-soru': 'soru',
