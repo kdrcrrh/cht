@@ -2123,14 +2123,28 @@ function detayiCiz(d, kutu) {
     ozet.appendChild(cip);
   }
 
-  // 1b) Denemeler
+  // 1b) Denemeler: bütün kayıtlar; öğretmen hatalı bir kaydı silebilir (öğrenci yeniden girer)
   if (d.denemeler && d.denemeler.liste.length) {
     var dk = document.createElement('section');
     dk.className = 'kart';
-    dk.innerHTML = '<span class="soluk">Denemeler</span>' + d.denemeler.liste.slice(0, 6).map(function (x) {
-      return '<div class="odev-ust"><span>' + guvenli(x.tur) + ' · ' + guvenli(x.adi) + ' <small class="soluk">' + x.tarih + ' · ' +
-        (x.yer === 'Okul' ? '🏫' : '🏠') + '</small></span><b class="neon">' + x.net + '</b></div>';
-    }).join('');
+    dk.innerHTML = '<span class="soluk">Denemeler (' + d.denemeler.liste.length + ')</span>';
+    d.denemeler.liste.forEach(function (x) {
+      var satir = document.createElement('div');
+      satir.className = 'odev-ust';
+      satir.innerHTML = '<span>' + guvenli(x.tur) + ' · ' + guvenli(x.adi) + ' <small class="soluk">' + guvenli(x.tarih) + ' · ' +
+        (x.yer === 'Okul' ? '🏫' : '🏠') + '</small></span><b class="neon">' + x.net + '</b>';
+      var sil = kucukDugme('Sil', 'tehlike');
+      emin(sil, 'Sil', function () {
+        sil.disabled = true;
+        sil.textContent = 'Siliniyor…';
+        arkaUc('denemeSilOgretmen', { no: x.no, gmail: d.gmail }).then(function (c) {
+          if (!c.tamam) { sil.disabled = false; sil.textContent = 'Sil'; window.alert(c.hata); return; }
+          detayiYenile();
+        }).catch(function () { sil.disabled = false; sil.textContent = 'Sil'; window.alert('Bağlantı kurulamadı.'); });
+      });
+      satir.appendChild(sil);
+      dk.appendChild(satir);
+    });
     kutu.appendChild(dk);
   }
 
