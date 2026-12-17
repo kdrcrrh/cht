@@ -11,6 +11,8 @@
 // her ana sayfada en yeni 5 tanesi görünür (6. eklenince en eskisi çıkar).
 // Eski satırları silmek gerekmez ama listeyi kısa tutmak için silinebilir.
 var YENILIKLER = [
+  { tarih: '2026-12-17', kim: 'ogrenci', baslik: 'Bireysel denemelerim',
+    metin: 'Deneme eklerken artık evde mi okulda mı diye sorulmuyor; bölümün adı Bireysel denemelerim oldu.' },
   { tarih: '2026-12-15', kim: 'ogretmen', baslik: 'Sınıfın rakamları',
     metin: 'Panoda bir sınıfa tıklayınca o sınıfın altı özet kutusu da görünür.' },
   { tarih: '2026-12-15', kim: 'ogretmen', baslik: 'Öğretmen hesapları',

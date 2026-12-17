@@ -1371,7 +1371,7 @@ function denemeListesiCiz() {
       return '<span class="cip">' + guvenli(d.ad || d.ders || '') + ' <b>' + (d.net !== undefined ? d.net : '') + '</b></span>';
     }).join('');
     kart.innerHTML = '<div class="odev-ust"><b>' + guvenli(x.ad) + '</b><b class="neon">' + x.net + ' net</b></div>' +
-      '<small class="soluk">' + guvenli([x.sinif, x.tur, x.adi, x.yer, x.tarih].filter(Boolean).join(' · ')) + '</small>' +
+      '<small class="soluk">' + guvenli([x.sinif, x.tur, x.adi, x.tarih].filter(Boolean).join(' · ')) + '</small>' +
       (dersler ? '<div class="cipler">' + dersler + '</div>' : '');
     kart.addEventListener('click', function () { detayiAc(x.gmail, x.ad, 'ekran-o-denemeler'); });
     kutu.appendChild(kart);
@@ -2131,8 +2131,7 @@ function detayiCiz(d, kutu) {
     d.denemeler.liste.forEach(function (x) {
       var satir = document.createElement('div');
       satir.className = 'odev-ust';
-      satir.innerHTML = '<span>' + guvenli(x.tur) + ' · ' + guvenli(x.adi) + ' <small class="soluk">' + guvenli(x.tarih) + ' · ' +
-        (x.yer === 'Okul' ? '🏫' : '🏠') + '</small></span><b class="neon">' + x.net + '</b>';
+      satir.innerHTML = '<span>' + guvenli(x.tur) + ' · ' + guvenli(x.adi) + ' <small class="soluk">' + guvenli(x.tarih) + '</small></span><b class="neon">' + x.net + '</b>';
       var sil = kucukDugme('Sil', 'tehlike');
       emin(sil, 'Sil', function () {
         sil.disabled = true;
@@ -2899,7 +2898,7 @@ function denemeleriCiz(liste) {
     var kart = document.createElement('section');
     kart.className = 'kart';
     kart.innerHTML = '<div class="odev-ust"><b>' + guvenli(x.adi) + '</b><b class="neon">' + x.net + ' net</b></div>' +
-      '<p class="soluk kucuk">' + guvenli(x.tur) + ' · ' + x.tarih + ' · ' + (x.yer === 'Okul' ? '🏫 Okulda' : '🏠 Evde') + '</p>' +
+      '<p class="soluk kucuk">' + guvenli(x.tur) + ' · ' + x.tarih + '</p>' +
       '<div class="cipler">' + x.dersler.map(function (d) {
         return '<span class="cip">' + guvenli(d.ad) + ' <b>' + d.net + '</b></span>';
       }).join('') + '</div>';
@@ -2980,17 +2979,14 @@ document.getElementById('dn-dersler').addEventListener('input', denemeNetleriniG
 
 document.getElementById('deneme-formu').addEventListener('submit', function (e) {
   e.preventDefault();
-  var yer = document.querySelector('input[name="dn-yer"]:checked');
   var veri = {
     tur: document.getElementById('dn-tur').value,
     ad: document.getElementById('dn-ad').value.trim(),
     tarih: document.getElementById('dn-tarih').value,
-    yer: yer ? yer.value : '',
     dersler: denemeGirdileri().map(function (x) { return { soru: x.soru, d: x.d, y: x.y }; })
   };
   if (!veri.ad) return yaz('dn-mesaj', 'Denemenin adını yaz (ör. yayın adı).');
   if (!veri.tarih) return yaz('dn-mesaj', 'Tarihi seç.');
-  if (!veri.yer) return yaz('dn-mesaj', 'Okulda mı evde mi çözdüğünü seç.');
   var gecersiz = denemeGirdileri().filter(function (x) { return !(Number.isInteger(x.soru) && x.soru >= 1 && x.soru <= 100); })[0];
   if (gecersiz) return yaz('dn-mesaj', gecersiz.ad + ': soru sayısı 1 ile 100 arasında olmalı.');
   var asan = denemeGirdileri().filter(function (x) { return x.d + x.y > x.soru; })[0];
@@ -3627,13 +3623,12 @@ function raporuCiz(r) {
     html += '<section class="kart"><div class="odev-ust"><b>' + guvenli(x.tur) + ' denemeleri</b><span class="soluk kucuk">' + x.sayi + ' deneme</span></div>' +
       '<div class="cipler"><span class="cip">Ortalama <b>' + x.ortalama + '</b></span><span class="cip dogru">En yüksek <b>' + x.enYuksek + '</b></span>' +
       '<span class="cip">İlk → son <b>' + x.ilk + ' → ' + x.son + '</b></span>' +
-      (x.okul !== null ? '<span class="cip">🏫 Okul ort. <b>' + x.okul + '</b></span>' : '') +
-      (x.ev !== null ? '<span class="cip">🏠 Ev ort. <b>' + x.ev + '</b></span>' : '') + '</div>' +
+      '</div>' +
       '<div class="cipler">' + x.dersler.map(function (d) { return '<span class="cip">' + guvenli(d.ad) + ' <b>' + d.net + '</b>/' + d.soru + '</span>'; }).join('') + '</div></section>';
   });
   if (tekKisi && r.denemeler.length) {
     html += '<section class="kart"><span class="soluk">Deneme listesi</span>' + r.denemeler.map(function (x) {
-      return '<div class="odev-ust"><span>' + x.tarih + ' · ' + guvenli(x.tur) + ' · ' + guvenli(x.adi) + ' ' + (x.yer === 'Okul' ? '🏫' : '🏠') + '</span><b class="neon">' + x.net + '</b></div>';
+      return '<div class="odev-ust"><span>' + x.tarih + ' · ' + guvenli(x.tur) + ' · ' + guvenli(x.adi) + '</span><b class="neon">' + x.net + '</b></div>';
     }).join('') + '</section>';
   }
   if (r.kitaplar && r.kitaplar.length) {
