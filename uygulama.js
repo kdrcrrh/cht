@@ -2902,12 +2902,8 @@ function denemeleriCiz(liste) {
       '<div class="cipler">' + x.dersler.map(function (d) {
         return '<span class="cip">' + guvenli(d.ad) + ' <b>' + d.net + '</b></span>';
       }).join('') + '</div>';
-    // Öğretmenin eklediği denemeyi öğrenci silemez (arka uç da izin vermez).
+    // Öğretmenin eklediği denemede Sil düğmesi yok (arka uç da izin vermez). Ekranda ayrıca yazı gösterilmez.
     if (x.ogretmen) {
-      var not = document.createElement('p');
-      not.className = 'soluk kucuk';
-      not.textContent = '🔒 Öğretmenin ekledi · Yanlışsa öğretmenine söyle';
-      kart.appendChild(not);
       kutu.appendChild(kart);
       return;
     }
